@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>الامتحانات | طالب</title>
+    <link rel="icon" type="image/png" href="logo.png" />
+    <!-- Cairo Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Firebase Modular SDK -->
+    <script type="importmap">
+        {
+            "imports": {
+                "firebase/app": "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js",
+                "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js"
+            }
+        }
+    </script>
+    <style>
+          .exam-logo {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    margin: 12px auto 10px;
+    border: 3px solid #d4af37;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  }
+
+  .exam-logo-wrapper {
+    width: 100%;
+    text-align: center;
+    padding-top: 5px;
+  }
+        /* ========== RESET & BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(145deg, #f0f4f9 0%, #e6edf5 100%);
+            color: #0a1e2f;
+            padding: 14px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            line-height: 1.6;
+        }
+        .app-container {
+            max-width: 820px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ========== SECTIONS ========== */
+        .section {
+            display: none;
+            animation: fadeSlide 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .section.active {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ========== CARDS ========== */
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 20px 18px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.03);
+            margin-bottom: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.2s ease;
+        }
+        .card-exam {
+            border-right: 5px solid #3b82f6;
+            transition: all 0.2s ease;
+            cursor: default;
+        }
+        .card-exam:hover {
+            background: rgba(255, 255, 255, 0.95);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(59, 130, 246, 0.08);
+        }
+        .card-option {
+            background: #f8fafc;
+            border: 2px solid #e9edf2;
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-weight: 500;
+            font-size: 1rem;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .card-option::before {
+            content: '';
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #d1d9e6;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .card-option:hover:not(.selected):not(.correct-review):not(.wrong-review) {
+            background: #f1f5f9;
+            border-color: #b4c4d6;
+            transform: scale(1.01);
+        }
+        .card-option.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        .card-option.selected::before {
+            border-color: #3b82f6;
+            background: #3b82f6;
+            box-shadow: inset 0 0 0 5px white, 0 0 0 2px #3b82f6;
+        }
+        .card-option.correct-review {
+            border-color: #22c55e;
+            background: #f0fdf4;
+        }
+        .card-option.correct-review::before {
+            border-color: #22c55e;
+            background: #22c55e;
+            box-shadow: inset 0 0 0 5px white;
+        }
+        .card-option.wrong-review {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+        .card-option.wrong-review::before {
+            border-color: #ef4444;
+            background: #ef4444;
+            box-shadow: inset 0 0 0 5px white;
+        }
+
+        /* ========== BADGES ========== */
+        .badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .badge-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .badge-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .badge-answered {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .badge-unanswered {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #3b82f6;
+            color: white;
+            font-weight: 700;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 60px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Cairo', sans-serif;
+            min-height: 52px;
+            min-width: 120px;
+            text-align: center;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #3b82f6;
+            border: 2px solid #3b82f6;
+            box-shadow: none;
+        }
+        .btn-outline:hover {
+            background: #eff6ff;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.15);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3);
+        }
+        .btn-success:hover {
+            box-shadow: 0 8px 24px rgba(34, 197, 94, 0.35);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25);
+        }
+        .btn-danger:hover {
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.3);
+        }
+        .btn-secondary {
+            background: #94a3b8;
+            box-shadow: 0 4px 14px rgba(148, 163, 184, 0.25);
+        }
+        .btn-secondary:hover {
+            background: #64748b;
+        }
+        .btn-sm {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            min-height: 44px;
+            min-width: 70px;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ========== INPUTS & SELECTS ========== */
+        .input-field {
+            width: 100%;
+            padding: 16px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.2s ease;
+            color: #0a1e2f;
+        }
+        .input-field:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+            transform: translateY(-1px);
+        }
+        .input-field::placeholder {
+            color: #94a3b8;
+        }
+        .filter-select,
+        .search-input {
+            padding: 12px 16px;
+            border-radius: 40px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            color: #0a1e2f;
+        }
+        .filter-select:focus,
+        .search-input:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+
+        /* ========== UTILITY ========== */
+        .flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .flex-between {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .gap-2 {
+            gap: 8px;
+        }
+        .mt-2 {
+            margin-top: 18px;
+        }
+        .mt-1 {
+            margin-top: 10px;
+        }
+        .mb-1 {
+            margin-bottom: 10px;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-muted {
+            color: #64748b;
+            font-size: 0.92rem;
+        }
+        .text-small {
+            font-size: 0.82rem;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .w-full {
+            width: 100%;
+        }
+        .bg-soft {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        hr {
+            border: none;
+            border-top: 2px solid #e9edf2;
+            margin: 14px 0;
+        }
+
+        /* ========== QUESTION NUMBERS ========== */
+        .question-number-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 16px 0 18px;
+            justify-content: center;
+        }
+        .qnum {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            font-size: 0.9rem;
+            color: #1e293b;
+            user-select: none;
+        }
+        .qnum:hover {
+            transform: scale(1.08);
+        }
+        .qnum.active-q {
+            border-color: #3b82f6;
+            background: #dbeafe;
+            color: #1e40af;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        .qnum.answered-q {
+            background: #bbf7d0;
+            color: #166534;
+        }
+        .qnum.unanswered-q {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        /* ========== TIMER ========== */
+        .timer-box {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #0f172a;
+            background: rgba(241, 245, 249, 0.8);
+            backdrop-filter: blur(8px);
+            padding: 6px 20px;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .timer-box::before {
+            content: '⏱';
+            font-size: 1.2rem;
+        }
+
+        /* ========== RESULT ========== */
+        .result-score {
+            font-size: 3.8rem;
+            font-weight: 800;
+            color: #0a1e2f;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .result-percent {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #3b82f6;
+        }
+
+        /* ========== IMAGE STYLES ========== */
+        .question-image-wrapper {
+            margin: 14px 0 16px 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #f8fafc;
+            border: 1px solid #e9edf2;
+        }
+        .question-image-wrapper img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            max-height: 450px;
+            object-fit: contain;
+            transition: all 0.3s ease;
+        }
+        .image-loading {
+            background: #f1f5f9;
+            border-radius: 16px;
+            padding: 30px 24px;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.95rem;
+            width: 100%;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #d1d9e6;
+        }
+        .image-error {
+            background: #fef2f2;
+            border-radius: 16px;
+            padding: 14px 18px;
+            text-align: center;
+            color: #991b1b;
+            font-size: 0.85rem;
+            width: 100%;
+            border: 1px solid #fecaca;
+        }
+        .image-error::before {
+            content: "⚠️ ";
+        }
+
+        /* ========== REVIEW ========== */
+        .review-item {
+            border-bottom: 1px solid #e9edf2;
+            padding: 18px 0;
+        }
+        .review-item:last-child {
+            border-bottom: none;
+        }
+        .review-item .badge {
+            margin-top: 6px;
+        }
+
+        /* ========== FOOTER ========== */
+        .footer {
+            margin-top: 30px;
+            padding: 16px 0 8px;
+            text-align: center;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        .footer span {
+            color: #3b82f6;
+            font-weight: 700;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 640px) {
+            body {
+                padding: 10px;
+            }
+            .card {
+                padding: 16px 14px;
+                border-radius: 20px;
+            }
+            .card-option {
+                padding: 14px 16px;
+                font-size: 0.95rem;
+                min-height: 52px;
+            }
+            .btn {
+                padding: 12px 20px;
+                min-height: 48px;
+                min-width: 100px;
+                font-size: 0.95rem;
+            }
+            .btn-sm {
+                padding: 8px 14px;
+                min-height: 40px;
+                min-width: 60px;
+                font-size: 0.85rem;
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .flex-between {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .search-input {
+                max-width: 100%;
+            }
+            .timer-box {
+                font-size: 1.2rem;
+                padding: 4px 16px;
+            }
+            .qnum {
+                width: 38px;
+                height: 38px;
+                font-size: 0.8rem;
+            }
+            .result-score {
+                font-size: 3rem;
+            }
+            .question-image-wrapper img {
+                max-height: 300px;
+            }
+            .question-number-grid {
+                gap: 6px;
+            }
+            .card-exam {
+                border-right-width: 4px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            body {
+                padding: 6px;
+            }
+            .card {
+                padding: 14px 12px;
+                border-radius: 18px;
+            }
+            .card-option {
+                padding: 12px 14px;
+                font-size: 0.9rem;
+                min-height: 46px;
+                border-radius: 14px;
+            }
+            .card-option::before {
+                width: 18px;
+                height: 18px;
+            }
+            .btn {
+                padding: 10px 16px;
+                min-height: 44px;
+                min-width: 80px;
+                font-size: 0.9rem;
+                border-radius: 40px;
+            }
+            .btn-sm {
+                padding: 6px 12px;
+                min-height: 36px;
+                min-width: 50px;
+                font-size: 0.8rem;
+            }
+            .qnum {
+                width: 34px;
+                height: 34px;
+                font-size: 0.75rem;
+            }
+            .timer-box {
+                font-size: 1rem;
+                padding: 4px 12px;
+            }
+            .result-score {
+                font-size: 2.4rem;
+            }
+            .result-percent {
+                font-size: 1.4rem;
+            }
+            .question-image-wrapper img {
+                max-height: 220px;
+            }
+            .input-field {
+                padding: 14px 14px;
+                font-size: 0.95rem;
+            }
+        }
+
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .grid-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+            .card {
+                padding: 24px 28px;
+            }
+            .btn {
+                padding: 14px 34px;
+                min-height: 56px;
+            }
+            .qnum {
+                width: 48px;
+                height: 48px;
+                font-size: 1rem;
+            }
+            .timer-box {
+                font-size: 1.6rem;
+                padding: 8px 24px;
+            }
+            .question-image-wrapper img {
+                max-height: 400px;
+            }
+        }
+
+        @media (min-width: 1025px) {
+            body {
+                padding: 30px;
+            }
+            .card {
+                padding: 28px 32px;
+                border-radius: 28px;
+            }
+            .btn {
+                padding: 16px 40px;
+                min-height: 60px;
+                font-size: 1.05rem;
+            }
+            .qnum {
+                width: 52px;
+                height: 52px;
+                font-size: 1.05rem;
+            }
+            .timer-box {
+                font-size: 1.8rem;
+                padding: 10px 28px;
+            }
+        }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="app-container" id="app">
+
+
+        <!-- ========== SECTION 1 : LIST EXAMS ========== -->
+        <div id="section-list" class="section active">
+            <div class="card">
+                        <div class="exam-logo-wrapper">
+  <img
+    src="logo.png"
+    alt="شعار منصة الأوائل"
+    class="exam-logo"
+  >
+</div>
+                <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:4px; display:flex; align-items:center; gap:8px;">
+                    <span>📚</span> الامتحانات المتاحة
+                </h2>
+                <div class="flex" style="margin:14px 0 10px;">
+                    <input type="text" id="searchExam" class="search-input" placeholder="🔍 بحث..." />
+                    <select id="filterGrade" class="filter-select"><option value="">كل الصفوف</option></select>
+                    <select id="filterSubject" class="filter-select"><option value="">كل المواد</option></select>
+                </div>
+                <div id="examsContainer"></div>
+                <div id="examError" class="text-muted text-center" style="display:none; padding:24px; background:#fef2f2; border-radius:16px; color:#991b1b;">
+                    ⚠️ حدث خطأ أثناء تحميل الامتحانات
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== SECTION 2 : EXAM (QUESTIONS) ========== -->
+        <div id="section-exam" class="section">
+            <div class="card">
+                <div class="flex-between">
+                    <div>
+                        <strong id="examTitleDisplay" style="font-size:1.2rem; font-weight:800;"></strong>
+                        <span class="text-muted" id="examSubjectDisplay"></span>
+                    </div>
+                    <div><span class="badge" id="examGradeDisplay"></span></div>
+                    <div><span class="timer-box" id="timerDisplay">00:00</span></div>
+                </div>
+                <hr />
+                <div id="questionContainer">
+                    <div class="flex-between">
+                        <span id="questionCounter" class="text-muted" style="font-weight:600;">السؤال 1 من 0</span>
+                        <span id="questionStatusBadge" class="badge badge-unanswered">غير مجاب</span>
+                    </div>
+                    <div id="questionText" style="font-size:1.25rem; font-weight:600; margin:16px 0; line-height:1.7;"></div>
+                    <!-- ====== IMAGE CONTAINER ====== -->
+                    <div id="questionImageContainer"></div>
+                    <div id="optionsContainer"></div>
+                </div>
+                <div class="question-number-grid" id="questionNumbers"></div>
+                <div class="flex-between mt-2" style="gap:8px;">
+                    <button id="prevQuestionBtn" class="btn btn-secondary btn-sm">السابق</button>
+                    <button id="nextQuestionBtn" class="btn btn-sm">التالي</button>
+                    <button id="submitExamBtn" class="btn btn-danger btn-sm">تسليم الامتحان</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== SECTION 3 : RESULT ========== -->
+        <div id="section-result" class="section">
+            <div class="card text-center">
+                <h2 style="font-size:1.8rem; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <span>🏁</span> النتيجة
+                </h2>
+                <div class="result-score" id="resultScore">0 / 0</div>
+                <div class="result-percent" id="resultPercent">0%</div>
+                <div class="grid-2 mt-2" style="max-width:400px; margin:16px auto;">
+                    <div style="background:#dcfce7; padding:12px; border-radius:16px;">
+                        <span style="font-weight:700; color:#166534;">✅ صحيح</span>
+                        <div style="font-size:1.5rem; font-weight:800; color:#166534;" id="resultCorrect">0</div>
+                    </div>
+                    <div style="background:#fee2e2; padding:12px; border-radius:16px;">
+                        <span style="font-weight:700; color:#991b1b;">❌ خطأ</span>
+                        <div style="font-size:1.5rem; font-weight:800; color:#991b1b;" id="resultWrong">0</div>
+                    </div>
+                    <div style="background:#fef9c3; padding:12px; border-radius:16px; grid-column: span 1;">
+                        <span style="font-weight:700; color:#854d0e;">⬜ غير مجاب</span>
+                        <div style="font-size:1.5rem; font-weight:800; color:#854d0e;" id="resultUnanswered">0</div>
+                    </div>
+                </div>
+                <div class="text-muted mt-1" style="font-size:1rem;">⏱ الوقت المستغرق: <span id="resultTime" style="font-weight:700; color:#0a1e2f;">0</span> دقيقة</div>
+                <div class="flex" style="justify-content:center; margin-top:16px; gap:10px;">
+                    <button id="reviewToggleBtn" class="btn btn-outline" style="flex:1;">📖 مراجعة الإجابات</button>
+                    <button id="resetExamBtn" class="btn btn-secondary" style="flex:1;">↺ امتحان جديد</button>
+                </div>
+                <div id="saveResultError" class="text-small" style="margin-top:12px; font-weight:600;"></div>
+            </div>
+            <!-- Review section -->
+            <div id="reviewContainer" class="card" style="display:none;">
+                <h4 style="font-weight:800; font-size:1.2rem; display:flex; align-items:center; gap:8px;">
+                    <span>📘</span> مراجعة الإجابات
+                </h4>
+                <div id="reviewList"></div>
+            </div>
+        </div>
+
+        <!-- ========== FOOTER ========== -->
+        <div class="footer">
+            <span>🚀</span> Powered by <span>Elsayd Elmaghraby</span>
+        </div>
+
+    </div>
+    <script type="module">
+        // ================================================================
+        //  FIREBASE SETUP - Only Firestore, NO Storage
+        // ================================================================
+        import { initializeApp } from 'firebase/app';
+        import { getFirestore, collection, getDocs, query, where, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD6B_kGaj2-tC4LB-jUuIf3nAa4XPuZJ1o",
+            authDomain: "top-students-exams.firebaseapp.com",
+            projectId: "top-students-exams",
+            storageBucket: "top-students-exams.firebasestorage.app",
+            messagingSenderId: "321304148870",
+            appId: "1:321304148870:web:21f412ad530525918e0a07",
+            measurementId: "G-ETLH5VCC8N"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // ================================================================
+        //  DOM ELEMENTS
+        // ================================================================
+        const $ = id => document.getElementById(id);
+        const sections = {
+            list: $('section-list'),
+            exam: $('section-exam'),
+            result: $('section-result')
+        };
+        const examsContainer = $('examsContainer');
+        const examError = $('examError');
+        const searchExam = $('searchExam');
+        const filterGrade = $('filterGrade');
+        const filterSubject = $('filterSubject');
+
+        const examTitleDisplay = $('examTitleDisplay');
+        const examSubjectDisplay = $('examSubjectDisplay');
+        const examGradeDisplay = $('examGradeDisplay');
+        const timerDisplay = $('timerDisplay');
+        const questionCounter = $('questionCounter');
+        const questionStatusBadge = $('questionStatusBadge');
+        const questionText = $('questionText');
+        const questionImageContainer = $('questionImageContainer');
+        const optionsContainer = $('optionsContainer');
+        const questionNumbers = $('questionNumbers');
+        const prevQuestionBtn = $('prevQuestionBtn');
+        const nextQuestionBtn = $('nextQuestionBtn');
+        const submitExamBtn = $('submitExamBtn');
+
+        const resultScore = $('resultScore');
+        const resultPercent = $('resultPercent');
+        const resultCorrect = $('resultCorrect');
+        const resultWrong = $('resultWrong');
+        const resultUnanswered = $('resultUnanswered');
+        const resultTime = $('resultTime');
+        const reviewToggleBtn = $('reviewToggleBtn');
+        const reviewContainer = $('reviewContainer');
+        const reviewList = $('reviewList');
+        const resetExamBtn = $('resetExamBtn');
+        const saveResultError = $('saveResultError');
+
+        // ================================================================
+        //  APPLICATION STATE
+        // ================================================================
+        const state = {
+            allExams: [],
+            filteredExams: [],
+            currentExam: null,
+            student: { name: 'طالب', phone: '0000000000', grade: 'الصف الثالث الإعدادي' },
+            answers: {},
+            currentQuestionIndex: 0,
+            examStartTime: null,
+            durationSeconds: 0,
+            timerInterval: null,
+            examSubmitted: false,
+            resultData: null,
+            selectedExamId: null,
+            isReviewMode: false,
+        };
+
+        // ================================================================
+        //  HELPER FUNCTIONS
+        // ================================================================
+        function showSection(name) {
+            Object.keys(sections).forEach(key => {
+                sections[key].classList.toggle('active', key === name);
+            });
+        }
+
+        function getField(obj, ...keys) {
+            for (let k of keys) {
+                if (obj && obj[k] !== undefined && obj[k] !== null && obj[k] !== '') return obj[k];
+            }
+            return null;
+        }
+
+        function getExamTitle(exam) {
+            return getField(exam, 'title', 'name', 'examName') || 'امتحان';
+        }
+
+        function getExamSubject(exam) {
+            return getField(exam, 'subject', 'material') || '';
+        }
+
+        function getExamGrade(exam) {
+            return getField(exam, 'grade', 'level') || '';
+        }
+
+        function getQuestions(exam) {
+            return exam.questions || [];
+        }
+
+        function getDuration(exam) {
+            const d = getField(exam, 'duration');
+            return typeof d === 'number' ? d : 30;
+        }
+
+        function getAttempts(exam) {
+            return getField(exam, 'attempts') ?? 1;
+        }
+
+        function isActive(exam) {
+            const val = getField(exam, 'active', 'isActive');
+            if (typeof val === 'boolean') return val;
+            if (typeof val === 'string') return val.toLowerCase() === 'true';
+            return true;
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        }
+
+        function getOptions(question) {
+            return getField(question, 'options', 'choices', 'answers') || [];
+        }
+
+        function getCorrect(question) {
+            const correct = getField(question, 'correct', 'answer');
+            return typeof correct === 'number' ? correct : parseInt(correct) || 0;
+        }
+
+        function getExplanation(question) {
+            return getField(question, 'explanation', 'explanationText') || '';
+        }
+
+        function getQuestionText(q) {
+            return getField(q, 'question', 'text', 'questionText') || 'سؤال';
+        }
+
+        function getImageUrl(q) {
+            return getField(q, 'imageUrl', 'imageURL', 'image');
+        }
+
+        // ================================================================
+        //  IMAGE LOADING FUNCTION - Direct Cloudinary URL
+        // ================================================================
+        function loadQuestionImage(imageUrl, container) {
+            container.innerHTML = '';
+
+            if (!imageUrl || typeof imageUrl !== 'string' || imageUrl.trim() === '') {
+                return;
+            }
+
+            try {
+                const parsed = new URL(imageUrl);
+                if (parsed.protocol !== 'https:' || !parsed.hostname.includes('cloudinary.com')) {
+                    console.warn('Invalid image URL:', imageUrl);
+                    return;
+                }
+            } catch (e) {
+                console.warn('Invalid image URL format:', imageUrl);
+                return;
+            }
+
+            const img = document.createElement('img');
+            img.src = imageUrl;
+            img.alt = 'صورة السؤال';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            
+            img.onerror = () => {
+                container.innerHTML = '';
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'image-error';
+                errorDiv.textContent = 'تعذر تحميل صورة السؤال';
+                container.appendChild(errorDiv);
+                console.error('❌ Failed to load question image:', imageUrl);
+            };
+            
+            img.onload = () => {
+                console.log('✅ Image loaded successfully:', imageUrl);
+            };
+            
+            const wrapper = document.createElement('div');
+            wrapper.className = 'question-image-wrapper';
+            wrapper.appendChild(img);
+            container.appendChild(wrapper);
+            
+            console.log('📸 Displaying image:', imageUrl);
+        }
+
+        // ================================================================
+        //  SESSION STORAGE
+        // ================================================================
+        function saveSession() {
+            try {
+                const data = {
+                    examId: state.selectedExamId,
+                    studentName: state.student.name,
+                    studentPhone: state.student.phone,
+                    studentGrade: state.student.grade,
+                    answers: state.answers,
+                    currentQuestion: state.currentQuestionIndex,
+                    examStartTime: state.examStartTime,
+                    durationSeconds: state.durationSeconds,
+                };
+                sessionStorage.setItem('examSession', JSON.stringify(data));
+            } catch (e) {}
+        }
+
+        function loadSession() {
+            try {
+                const raw = sessionStorage.getItem('examSession');
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (e) { return null; }
+        }
+
+        function clearSession() {
+            sessionStorage.removeItem('examSession');
+        }
+
+        // ================================================================
+        //  VIEW MANAGEMENT: LOAD EXAMS
+        // ================================================================
+        async function loadExams() {
+            examsContainer.innerHTML = '<div class="text-muted text-center" style="padding:30px;">جاري التحميل...</div>';
+            examError.style.display = 'none';
+            try {
+                const q = query(collection(db, 'exams'));
+                const snap = await getDocs(q);
+                const exams = [];
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    data._id = doc.id;
+                    exams.push(data);
+                });
+                state.allExams = exams;
+                populateFilters(exams);
+                applyFilters();
+            } catch (err) {
+                console.error('Firebase load error:', err);
+                examError.style.display = 'block';
+                examsContainer.innerHTML = '';
+            }
+        }
+
+        function populateFilters(exams) {
+            const grades = new Set();
+            const subjects = new Set();
+            exams.forEach(ex => {
+                const g = getExamGrade(ex);
+                if (g) grades.add(g);
+                const s = getExamSubject(ex);
+                if (s) subjects.add(s);
+            });
+            filterGrade.innerHTML = '<option value="">كل الصفوف</option>' +
+                Array.from(grades).map(g => `<option value="${g}">${g}</option>`).join('');
+            filterSubject.innerHTML = '<option value="">كل المواد</option>' +
+                Array.from(subjects).map(s => `<option value="${s}">${s}</option>`).join('');
+        }
+
+        function applyFilters() {
+            const search = searchExam.value.trim().toLowerCase();
+            const grade = filterGrade.value;
+            const subject = filterSubject.value;
+            let filtered = state.allExams.filter(ex => {
+                const title = getExamTitle(ex).toLowerCase();
+                const g = getExamGrade(ex);
+                const s = getExamSubject(ex);
+                const matchSearch = title.includes(search);
+                const matchGrade = !grade || g === grade;
+                const matchSubject = !subject || s === subject;
+                return matchSearch && matchGrade && matchSubject;
+            });
+            state.filteredExams = filtered;
+            renderExams(filtered);
+        }
+
+        function renderExams(exams) {
+            if (!exams.length) {
+                examsContainer.innerHTML = '<div class="text-muted text-center" style="padding:30px; background:#f8fafc; border-radius:16px;">📭 لا توجد امتحانات متاحة حاليًا</div>';
+                return;
+            }
+            let html = '';
+            exams.forEach((exam, idx) => {
+                const title = getExamTitle(exam);
+                const subject = getExamSubject(exam);
+                const grade = getExamGrade(exam);
+                const questions = getQuestions(exam);
+                const qCount = questions.length;
+                const duration = getDuration(exam);
+                const attempts = getAttempts(exam);
+                const active = isActive(exam);
+                const statusBadge = active ?
+                    '<span class="badge badge-active">✅ متاح</span>' :
+                    '<span class="badge badge-inactive">⛔ غير متاح</span>';
+                html += `
+                    <div class="card card-exam" data-idx="${idx}">
+                        <div class="flex-between">
+                            <div><strong style="font-size:1.15rem; font-weight:800;">${title}</strong> <span class="text-muted">${subject}</span></div>
+                            ${statusBadge}
+                        </div>
+                        <div class="flex gap-2 text-muted text-small" style="margin:6px 0;">
+                            <span>📘 ${grade}</span>
+                            <span>📝 ${qCount} سؤال</span>
+                            <span>⏱ ${duration} دقيقة</span>
+                            <span>🔄 ${attempts} محاولة</span>
+                        </div>
+                        <button class="btn btn-sm start-exam-btn" data-id="${exam._id}" style="margin-top:6px; min-width:140px;">🚀 ابدأ الامتحان</button>
+                    </div>
+                `;
+            });
+            examsContainer.innerHTML = html;
+            document.querySelectorAll('.start-exam-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = btn.dataset.id;
+                    const exam = state.allExams.find(ex => ex._id === id);
+                    if (exam) {
+                        if (!isActive(exam)) {
+                            alert('هذا الامتحان غير متاح حالياً.');
+                            return;
+                        }
+                        state.selectedExamId = id;
+                        state.currentExam = exam;
+                        startExamDirectly();
+                    }
+                });
+            });
+        }
+
+        searchExam.addEventListener('input', applyFilters);
+        filterGrade.addEventListener('change', applyFilters);
+        filterSubject.addEventListener('change', applyFilters);
+
+        // ================================================================
+        //  START EXAM DIRECTLY - No Student Data Required
+        // ================================================================
+        function startExamDirectly() {
+            const exam = state.currentExam;
+            if (!exam) return;
+            
+            // Set fixed grade to "الصف الثالث الإعدادي"
+            state.student.grade = 'الصف الثالث الإعدادي';
+            state.student.name = 'طالب';
+            state.student.phone = '0000000000';
+            
+            const sess = loadSession();
+            if (sess && sess.examId === state.selectedExamId && sess.examStartTime) {
+                state.answers = sess.answers || {};
+                state.currentQuestionIndex = sess.currentQuestion || 0;
+                state.examStartTime = sess.examStartTime;
+                state.durationSeconds = sess.durationSeconds || getDuration(exam) * 60;
+                startExamFromSession();
+            } else {
+                state.answers = {};
+                state.currentQuestionIndex = 0;
+                state.examStartTime = Date.now();
+                state.durationSeconds = getDuration(exam) * 60;
+                saveSession();
+                startExamFromSession();
+            }
+        }
+
+        // ================================================================
+        //  START EXAM (RENDER QUESTIONS)
+        // ================================================================
+        function startExamFromSession() {
+            const exam = state.currentExam;
+            if (!exam) return;
+            const questions = getQuestions(exam);
+            if (!questions.length) {
+                alert('هذا الامتحان لا يحتوي على أسئلة.');
+                return;
+            }
+            examTitleDisplay.textContent = getExamTitle(exam);
+            examSubjectDisplay.textContent = getExamSubject(exam) ? ` - ${getExamSubject(exam)}` : '';
+            examGradeDisplay.textContent = 'الصف الثالث الإعدادي';
+            showSection('exam');
+            renderQuestion();
+            startTimer();
+            attachNavListeners();
+        }
+
+        // ================================================================
+        //  RENDER QUESTION (WITH IMAGE SUPPORT)
+        // ================================================================
+        function renderQuestion() {
+            const exam = state.currentExam;
+            if (!exam) return;
+            const questions = getQuestions(exam);
+            const total = questions.length;
+            if (!total) return;
+            const idx = state.currentQuestionIndex;
+            if (idx < 0) state.currentQuestionIndex = 0;
+            if (idx >= total) state.currentQuestionIndex = total - 1;
+            const q = questions[state.currentQuestionIndex];
+            if (!q) return;
+
+            questionCounter.textContent = `السؤال ${state.currentQuestionIndex+1} من ${total}`;
+            questionText.textContent = getQuestionText(q);
+            
+            // --- LOAD IMAGE FROM Cloudinary via imageUrl ---
+            const imageUrl = getImageUrl(q);
+            if (imageUrl && typeof imageUrl === 'string' && imageUrl.trim() !== '') {
+                loadQuestionImage(imageUrl, questionImageContainer);
+            } else {
+                questionImageContainer.innerHTML = '';
+            }
+
+            const options = getOptions(q);
+            const studentAnswer = state.answers[state.currentQuestionIndex];
+            const isAnswered = studentAnswer !== undefined && studentAnswer !== null && typeof studentAnswer === 'number';
+
+            questionStatusBadge.textContent = isAnswered ? '✅ مجاب' : '⬜ غير مجاب';
+            questionStatusBadge.className = 'badge ' + (isAnswered ? 'badge-answered' : 'badge-unanswered');
+
+            optionsContainer.innerHTML = '';
+            if (options.length === 0) {
+                optionsContainer.innerHTML = '<div class="text-muted text-center" style="padding:12px;">لا توجد خيارات</div>';
+            } else {
+                options.forEach((opt, i) => {
+                    const div = document.createElement('div');
+                    div.className = 'card-option';
+                    if (isAnswered && studentAnswer === i) {
+                        div.classList.add('selected');
+                    }
+                    div.textContent = opt;
+                    div.dataset.index = i;
+                    div.addEventListener('click', () => {
+                        if (state.examSubmitted) return;
+                        state.answers[state.currentQuestionIndex] = i;
+                        renderQuestion();
+                        renderQuestionNumbers();
+                        saveSession();
+                    });
+                    optionsContainer.appendChild(div);
+                });
+            }
+
+            prevQuestionBtn.disabled = state.currentQuestionIndex === 0;
+            if (state.currentQuestionIndex === total - 1) {
+                nextQuestionBtn.textContent = '📤 تسليم';
+                nextQuestionBtn.className = 'btn btn-danger btn-sm';
+                nextQuestionBtn.onclick = () => submitExam();
+            } else {
+                nextQuestionBtn.textContent = 'التالي →';
+                nextQuestionBtn.className = 'btn btn-sm';
+                nextQuestionBtn.onclick = () => {
+                    if (state.currentQuestionIndex < total - 1) {
+                        state.currentQuestionIndex++;
+                        renderQuestion();
+                        renderQuestionNumbers();
+                        saveSession();
+                    }
+                };
+            }
+            prevQuestionBtn.onclick = () => {
+                if (state.currentQuestionIndex > 0) {
+                    state.currentQuestionIndex--;
+                    renderQuestion();
+                    renderQuestionNumbers();
+                    saveSession();
+                }
+            };
+
+            renderQuestionNumbers();
+            saveSession();
+        }
+
+        function renderQuestionNumbers() {
+            const exam = state.currentExam;
+            if (!exam) return;
+            const questions = getQuestions(exam);
+            const total = questions.length;
+            const idx = state.currentQuestionIndex;
+            let html = '';
+            for (let i = 0; i < total; i++) {
+                const isActive = i === idx;
+                const answer = state.answers[i];
+                const answered = answer !== undefined && answer !== null && typeof answer === 'number';
+                let cls = 'qnum';
+                if (isActive) cls += ' active-q';
+                if (answered) cls += ' answered-q';
+                else cls += ' unanswered-q';
+                html += `<div class="${cls}" data-qidx="${i}">${i+1}</div>`;
+            }
+            questionNumbers.innerHTML = html;
+            questionNumbers.querySelectorAll('.qnum').forEach(el => {
+                el.addEventListener('click', () => {
+                    const i = parseInt(el.dataset.qidx);
+                    if (!isNaN(i) && i >= 0 && i < total) {
+                        state.currentQuestionIndex = i;
+                        renderQuestion();
+                        renderQuestionNumbers();
+                        saveSession();
+                    }
+                });
+            });
+        }
+
+        function attachNavListeners() {
+            // handled inline in renderQuestion
+        }
+
+        // ================================================================
+        //  TIMER
+        // ================================================================
+        function startTimer() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+            if (!state.examStartTime) state.examStartTime = Date.now();
+            const durationSec = state.durationSeconds || (getDuration(state.currentExam) * 60);
+            state.durationSeconds = durationSec;
+
+            const updateTimer = () => {
+                if (state.examSubmitted) return;
+                const now = Date.now();
+                const elapsed = (now - state.examStartTime) / 1000;
+                let remaining = Math.max(0, durationSec - elapsed);
+                if (remaining <= 0) {
+                    remaining = 0;
+                    timerDisplay.textContent = '00:00';
+                    if (!state.examSubmitted) {
+                        submitExam();
+                    }
+                    return;
+                }
+                timerDisplay.textContent = formatTime(remaining);
+                saveSession();
+            };
+            updateTimer();
+            state.timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        // ================================================================
+        //  SUBMIT EXAM
+        // ================================================================
+        function submitExam() {
+            if (state.examSubmitted) return;
+            const questions = getQuestions(state.currentExam);
+            const total = questions.length;
+            let unanswered = 0;
+            for (let i = 0; i < total; i++) {
+                const answer = state.answers[i];
+                if (answer === undefined || answer === null || typeof answer !== 'number') {
+                    unanswered++;
+                }
+            }
+            if (unanswered > 0) {
+                if (!confirm(`⚠️ لديك ${unanswered} سؤال/أسئلة بدون إجابة، هل تريد التسليم؟`)) {
+                    return;
+                }
+            } else {
+                if (!confirm('هل أنت متأكد من تسليم الامتحان؟')) {
+                    return;
+                }
+            }
+            state.examSubmitted = true;
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+            submitExamBtn.disabled = true;
+            const result = calculateResult();
+            state.resultData = result;
+            showResult(result);
+            saveResultToFirestore(result);
+            clearSession();
+        }
+
+        // ================================================================
+        //  CALCULATE RESULT
+        // ================================================================
+        function calculateResult() {
+            const questions = getQuestions(state.currentExam);
+            const total = questions.length;
+            let correct = 0,
+                wrong = 0,
+                unanswered = 0;
+            const answersDetails = [];
+            
+            questions.forEach((q, i) => {
+                const studentAnswer = state.answers[i];
+                const isAnswered = studentAnswer !== undefined && studentAnswer !== null && typeof studentAnswer === 'number';
+                const correctAnswer = getCorrect(q);
+                const studentAnsNum = Number(studentAnswer);
+                const correctAnsNum = Number(correctAnswer);
+                const isCorrect = isAnswered && (studentAnsNum === correctAnsNum);
+                
+                if (!isAnswered) {
+                    unanswered++;
+                } else if (isCorrect) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
+                
+                const options = getOptions(q);
+                const studentAnswerText = isAnswered && options[studentAnsNum] ? options[studentAnsNum] : '';
+                const correctAnswerText = options[correctAnsNum] || '';
+                
+                answersDetails.push({
+                    questionText: getQuestionText(q),
+                    options: options,
+                    studentAnswer: studentAnswerText,
+                    studentAnswerIndex: isAnswered ? studentAnsNum : null,
+                    correctAnswer: correctAnswerText,
+                    correctAnswerIndex: correctAnsNum,
+                    isCorrect: isCorrect,
+                    isAnswered: isAnswered,
+                    explanation: getExplanation(q),
+                });
+            });
+            
+            const score = correct;
+            const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+            const elapsed = (Date.now() - state.examStartTime) / 60000;
+            const timeSpent = Math.round(elapsed);
+            
+            return {
+                total,
+                correct,
+                wrong,
+                unanswered,
+                score,
+                percentage,
+                timeSpent,
+                answersDetails,
+            };
+        }
+
+        // ================================================================
+        //  SHOW RESULT
+        // ================================================================
+        function showResult(result) {
+            resultScore.textContent = `${result.score} / ${result.total}`;
+            resultPercent.textContent = `${result.percentage}%`;
+            resultCorrect.textContent = result.correct;
+            resultWrong.textContent = result.wrong;
+            resultUnanswered.textContent = result.unanswered;
+            resultTime.textContent = result.timeSpent;
+            showSection('result');
+            reviewContainer.style.display = 'none';
+            reviewList.innerHTML = '';
+            state.isReviewMode = false;
+            renderReview(result.answersDetails);
+            saveResultError.textContent = '';
+        }
+
+        function renderReview(answersDetails) {
+            let html = '';
+            answersDetails.forEach((item, idx) => {
+                let status = '';
+                let statusColor = '';
+                if (!item.isAnswered) {
+                    status = '⬜ غير مجاب';
+                    statusColor = '#854d0e';
+                } else if (item.isCorrect) {
+                    status = '✅ صحيح';
+                    statusColor = '#166534';
+                } else {
+                    status = '❌ خطأ';
+                    statusColor = '#991b1b';
+                }
+                const studentAns = item.isAnswered ? item.studentAnswer : '(لم يجب)';
+                html += `
+                    <div class="review-item">
+                        <div style="font-weight:700; font-size:1.05rem;">السؤال ${idx+1}: ${item.questionText}</div>
+                        <div class="text-small" style="margin-top:4px;">إجابتك: <strong>${studentAns}</strong></div>
+                        <div class="text-small">الإجابة الصحيحة: <strong>${item.correctAnswer}</strong></div>
+                        <div style="margin-top:4px;"><span class="badge" style="background:#f1f5f9; color:${statusColor}; font-weight:700;">${status}</span></div>
+                        ${item.explanation ? `<div class="text-muted text-small mt-1" style="padding:8px 12px; background:#f8fafc; border-radius:12px;">📘 ${item.explanation}</div>` : ''}
+                    </div>
+                `;
+            });
+            reviewList.innerHTML = html;
+        }
+
+        reviewToggleBtn.addEventListener('click', () => {
+            state.isReviewMode = !state.isReviewMode;
+            reviewContainer.style.display = state.isReviewMode ? 'block' : 'none';
+            reviewToggleBtn.textContent = state.isReviewMode ? 'إخفاء المراجعة' : '📖 مراجعة الإجابات';
+        });
+
+        // ================================================================
+        //  SAVE RESULT TO FIRESTORE
+        // ================================================================
+        async function saveResultToFirestore(result) {
+            if (!state.currentExam) return;
+            const exam = state.currentExam;
+            const examId = state.selectedExamId;
+            const student = state.student;
+            try {
+                const data = {
+                    examId: examId,
+                    examTitle: getExamTitle(exam),
+                    studentName: student.name,
+                    studentPhone: student.phone,
+                    studentGrade: 'الصف الثالث الإعدادي',
+                    score: result.score,
+                    totalQuestions: result.total,
+                    correctAnswers: result.correct,
+                    wrongAnswers: result.wrong,
+                    unanswered: result.unanswered,
+                    percentage: result.percentage,
+                    timeSpent: result.timeSpent,
+                    answers: state.answers,
+                    submittedAt: serverTimestamp(),
+                };
+                const docRef = doc(collection(db, 'examResults'));
+                await setDoc(docRef, data);
+                saveResultError.textContent = '✅ تم حفظ النتيجة بنجاح.';
+                saveResultError.style.color = '#166534';
+            } catch (err) {
+                console.error('Firestore save error:', err);
+                saveResultError.textContent = '⚠️ تعذر حفظ النتيجة، يرجى المحاولة مرة أخرى.';
+                saveResultError.style.color = '#b91c1c';
+            }
+        }
+
+        // ================================================================
+        //  RESET EXAM
+        // ================================================================
+        resetExamBtn.addEventListener('click', () => {
+            if (confirm('هل تريد البدء بامتحان جديد؟ سيتم فقدان التقدم الحالي.')) {
+                state.examSubmitted = false;
+                state.currentExam = null;
+                state.selectedExamId = null;
+                state.answers = {};
+                state.currentQuestionIndex = 0;
+                state.examStartTime = null;
+                state.durationSeconds = 0;
+                state.resultData = null;
+                if (state.timerInterval) {
+                    clearInterval(state.timerInterval);
+                    state.timerInterval = null;
+                }
+                clearSession();
+                showSection('list');
+                loadExams();
+            }
+        });
+
+        // ================================================================
+        //  INITIALIZATION
+        // ================================================================
+        async function init() {
+            const sess = loadSession();
+            if (sess && sess.examId) {
+                try {
+                    const q = query(collection(db, 'exams'), where('_id', '==', sess.examId));
+                    const snap = await getDocs(q);
+                    let exam = null;
+                    snap.forEach(doc => {
+                        const data = doc.data();
+                        data._id = doc.id;
+                        if (doc.id === sess.examId) exam = data;
+                    });
+                    if (exam && isActive(exam)) {
+                        state.selectedExamId = sess.examId;
+                        state.currentExam = exam;
+                        state.student = {
+                            name: sess.studentName || 'طالب',
+                            phone: sess.studentPhone || '0000000000',
+                            grade: 'الصف الثالث الإعدادي'
+                        };
+                        state.answers = sess.answers || {};
+                        state.currentQuestionIndex = sess.currentQuestion || 0;
+                        state.examStartTime = sess.examStartTime || Date.now();
+                        state.durationSeconds = sess.durationSeconds || getDuration(exam) * 60;
+                        const elapsed = (Date.now() - state.examStartTime) / 1000;
+                        if (elapsed >= state.durationSeconds) {
+                            state.examSubmitted = true;
+                            const result = calculateResult();
+                            state.resultData = result;
+                            showResult(result);
+                            saveResultToFirestore(result);
+                            clearSession();
+                            return;
+                        } else {
+                            startExamFromSession();
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Session restore error, loading fresh.');
+                }
+                clearSession();
+            }
+            await loadExams();
+            showSection('list');
+        }
+
+        submitExamBtn.addEventListener('click', submitExam);
+
+        init().catch(err => {
+            console.error('Init error:', err);
+            examsContainer.innerHTML = '<div class="text-muted text-center" style="padding:30px; color:#dc2626;">⚠️ حدث خطأ في تحميل الصفحة، حاول التحديث.</div>';
+        });
+
+        console.log('✅ exam.html loaded - No student data required, grade fixed to "الصف الثالث الإعدادي"');
+    </script>
+</body>
+</html>

@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
+    <title>إدارة الامتحانات - الصف الثالث الإعدادي</title>
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        /* ============================================================
+                   RESET & VARIABLES
+                   ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        :root {
+            --bg: #f4f7fc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #5e6f8d;
+            --primary: #2563eb;
+            --primary-light: #dbeafe;
+            --primary-hover: #1d4ed8;
+            --border: #e9edf4;
+            --shadow: 0 8px 24px rgba(0, 20, 50, 0.06);
+            --radius: 16px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+            --info: #0ea5e9;
+            --transition: 0.2s ease;
+            --header-h: 64px;
+            --max-width: 1280px;
+            --footer-bg: #1a2332;
+            --footer-text: #f0f4fe;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0b1120;
+            --card: #1a2332;
+            --text: #f0f4fe;
+            --text-muted: #94a3b8;
+            --border: #2d3a4f;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            --primary-light: #1e3a6f;
+            --footer-bg: #0b1120;
+            --footer-text: #94a3b8;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        /* ============================================================
+                   SCROLLBAR
+                   ============================================================ */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        /* ============================================================
+                   LOCAL WARNING
+                   ============================================================ */
+        #local-warning {
+            display: none;
+            background: var(--warning);
+            color: #1e293b;
+            padding: 10px 16px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 2px solid var(--danger);
+        }
+        #local-warning i {
+            margin: 0 6px;
+        }
+
+        /* ============================================================
+                   TOAST
+                   ============================================================ */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 360px;
+            width: calc(100% - 40px);
+        }
+        .toast {
+            background: var(--card);
+            color: var(--text);
+            padding: 12px 18px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow);
+            border-right: 5px solid var(--primary);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.25s ease forwards;
+            border: 1px solid var(--border);
+        }
+        .toast.success {
+            border-right-color: var(--success);
+        }
+        .toast.error {
+            border-right-color: var(--danger);
+        }
+        .toast.info {
+            border-right-color: var(--info);
+        }
+        .toast.warning {
+            border-right-color: var(--warning);
+        }
+        @keyframes slideIn {
+            0% {
+                transform: translateX(-30px);
+                opacity: 0;
+            }
+            100% {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ============================================================
+                   LOADER
+                   ============================================================ */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(2px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+        }
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ============================================================
+                   LOGIN
+                   ============================================================ */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+        .login-card {
+            background: var(--card);
+            padding: 32px 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 380px;
+            border: 1px solid var(--border);
+        }
+        .login-card h2 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 24px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: var(--radius-xs);
+            font-weight: 700;
+            font-size: 15px;
+            width: 100%;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ============================================================
+                   DASHBOARD
+                   ============================================================ */
+        #dashboard-screen {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ============================================================
+                   HEADER
+                   ============================================================ */
+        header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+            height: var(--header-h);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(6px);
+            background: rgba(255, 255, 255, 0.92);
+        }
+        [data-theme="dark"] header {
+            background: rgba(26, 35, 50, 0.92);
+        }
+        header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        header h2 i {
+            color: var(--primary);
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .icon-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            font-size: 16px;
+        }
+        .icon-btn:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        /* ============================================================
+                   MAIN CONTAINER
+                   ============================================================ */
+        .main-container {
+            padding: 16px 16px 40px;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* ============================================================
+                   DASHBOARD STATS
+                   ============================================================ */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+            max-width: 400px;
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px 12px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(0, 20, 50, 0.08);
+        }
+        .stat-card .stat-icon {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .stat-card .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+            line-height: 1.2;
+        }
+        .stat-card .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* ============================================================
+                   TABS
+                   ============================================================ */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--border);
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 8px 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tab-btn:hover {
+            background: var(--border);
+            color: var(--text);
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeUp 0.25s ease;
+        }
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================================
+                   CONTROLS SECTION
+                   ============================================================ */
+        .controls-section {
+            background: var(--card);
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: var(--shadow);
+        }
+        .controls-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .controls-section .btn {
+            width: auto;
+            padding: 8px 20px;
+        }
+
+        /* ============================================================
+                   EXAM GRID
+                   ============================================================ */
+        .exam-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px;
+        }
+
+        .exam-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 18px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+        .exam-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(0, 20, 50, 0.08);
+        }
+        .exam-card h4 {
+            color: var(--primary);
+            font-size: 18px;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .exam-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .exam-card .exam-questions {
+            margin: 10px 0 12px;
+            padding: 10px 12px;
+            background: var(--bg);
+            border-radius: var(--radius-xs);
+            max-height: 160px;
+            overflow-y: auto;
+            font-size: 13px;
+            border: 1px solid var(--border);
+        }
+        .exam-card .exam-questions .q-item {
+            padding: 5px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .exam-card .exam-questions .q-item:last-child {
+            border-bottom: none;
+        }
+        .exam-card .card-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* ============================================================
+                   BUTTONS - SMALL
+                   ============================================================ */
+        .btn-sm {
+            padding: 6px 14px;
+            border: none;
+            border-radius: var(--radius-xs);
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+        }
+        .btn-sm:hover {
+            transform: translateY(-1px);
+            opacity: 0.92;
+        }
+        .btn-edit {
+            background: var(--warning);
+            color: #1e293b;
+        }
+        .btn-delete {
+            background: var(--danger);
+        }
+        .btn-copy {
+            background: var(--info);
+        }
+        .btn-primary-sm {
+            background: var(--primary);
+        }
+
+        /* ============================================================
+                   FORM INSIDE CARD
+                   ============================================================ */
+        #exam-form {
+            background: var(--card);
+            padding: 20px 18px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        #exam-form .form-control {
+            background: var(--bg);
+        }
+        #exam-form .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        #exam-form .form-grid .full-width {
+            grid-column: 1 / -1;
+        }
+        #exam-form hr {
+            margin: 16px 0;
+            border-color: var(--border);
+        }
+
+        /* ============================================================
+                   QUESTION BUILDER
+                   ============================================================ */
+        .question-counter {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 14px;
+            background: var(--bg);
+            border-radius: var(--radius-xs);
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+        }
+        .question-counter .badge {
+            background: var(--primary);
+            color: #fff;
+            padding: 2px 14px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .q-group {
+            background: var(--bg);
+            padding: 16px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 14px;
+            transition: var(--transition);
+        }
+        .q-group .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .q-group .q-header strong {
+            font-size: 15px;
+            color: var(--primary);
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .options-grid .form-group {
+            margin-bottom: 0;
+        }
+        .btn-add-q {
+            background: var(--success);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--radius-xs);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-add-q:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .btn-remove-q {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            padding: 4px 14px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .btn-remove-q:hover {
+            opacity: 0.9;
+        }
+
+        /* ============================================================
+                   IMAGE UPLOAD
+                   ============================================================ */
+        .image-upload-section {
+            margin: 10px 0 14px;
+            padding: 12px 14px;
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-xs);
+            background: var(--card);
+            transition: var(--transition);
+        }
+        .image-upload-section:hover {
+            border-color: var(--primary);
+        }
+        .image-upload-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 6px 18px;
+            border-radius: var(--radius-xs);
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .image-upload-btn:hover {
+            background: var(--primary-hover);
+        }
+        .image-upload-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .image-preview {
+            margin-top: 10px;
+            position: relative;
+            display: inline-block;
+        }
+        .image-preview img {
+            max-width: 180px;
+            max-height: 140px;
+            border-radius: var(--radius-xs);
+            border: 1px solid var(--border);
+            object-fit: contain;
+        }
+        .image-preview .remove-image-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .image-preview .remove-image-btn:hover {
+            transform: scale(1.1);
+        }
+        .upload-status {
+            font-size: 13px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .upload-status .spinner-small {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        .upload-progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 4px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+        .upload-progress-bar .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        /* ============================================================
+                   BOTTOM ACTIONS BAR
+                   ============================================================ */
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        .form-actions .btn {
+            flex: 1;
+            min-width: 120px;
+        }
+        .form-actions .btn-info {
+            background: var(--info);
+        }
+
+        /* ============================================================
+                   FOOTER
+                   ============================================================ */
+        .footer {
+            background: var(--footer-bg);
+            color: var(--footer-text);
+            text-align: center;
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            margin-top: auto;
+            width: 100%;
+            flex-shrink: 0;
+        }
+        .footer span {
+            opacity: 0.8;
+        }
+        .footer i {
+            margin: 0 4px;
+            color: var(--primary);
+        }
+
+        /* ============================================================
+                   RESPONSIVE
+                   ============================================================ */
+        @media (max-width: 640px) {
+            :root {
+                --header-h: 56px;
+            }
+            header h2 {
+                font-size: 15px;
+            }
+            .main-container {
+                padding: 12px 12px 32px;
+            }
+            .tabs .tab-btn {
+                font-size: 13px;
+                padding: 6px 12px;
+            }
+            .controls-section {
+                padding: 12px 14px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .controls-section h3 {
+                font-size: 15px;
+            }
+            .controls-section .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .exam-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            #exam-form .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                max-width: 100%;
+            }
+            .stat-card .stat-number {
+                font-size: 22px;
+            }
+            .form-actions .btn {
+                min-width: 100%;
+            }
+            .image-preview img {
+                max-width: 140px;
+                max-height: 110px;
+            }
+            .btn {
+                padding: 10px;
+                font-size: 14px;
+            }
+            .login-card {
+                padding: 24px 18px;
+            }
+            .footer {
+                font-size: 13px;
+                padding: 14px 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .toast {
+                font-size: 13px;
+                padding: 10px 14px;
+            }
+            .icon-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 14px;
+            }
+            .dashboard-stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .stat-card {
+                padding: 10px 8px;
+            }
+            .stat-card .stat-number {
+                font-size: 20px;
+            }
+            .stat-card .stat-label {
+                font-size: 11px;
+            }
+            .exam-card {
+                padding: 14px 12px;
+            }
+            .exam-card h4 {
+                font-size: 16px;
+            }
+            .footer {
+                font-size: 12px;
+                padding: 12px 14px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .dashboard-stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .stat-card .stat-number {
+                font-size: 18px;
+            }
+            .stat-card .stat-icon {
+                font-size: 18px;
+            }
+        }
+
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .exam-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .main-container {
+                padding: 16px 20px 40px;
+            }
+            .dashboard-stats {
+                grid-template-columns: repeat(2, 1fr);
+                max-width: 400px;
+            }
+        }
+
+        @media (min-width: 1025px) {
+            .exam-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .main-container {
+                padding: 20px 28px 48px;
+            }
+            .dashboard-stats {
+                grid-template-columns: repeat(2, 1fr);
+                max-width: 400px;
+            }
+        }
+
+        /* ============================================================
+                   MISC UTILITIES
+                   ============================================================ */
+        .text-muted {
+            color: var(--text-muted);
+        }
+        .text-center {
+            text-align: center;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mt-12 {
+            margin-top: 12px;
+        }
+        .mb-12 {
+            margin-bottom: 12px;
+        }
+        .gap-2 {
+            gap: 8px;
+        }
+        .flex-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .w-full {
+            width: 100%;
+        }
+
+        /* ============================================================
+                   EMPTY STATE
+                   ============================================================ */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state .empty-icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+        }
+        .empty-state .btn {
+            width: auto;
+            padding: 10px 24px;
+            margin-top: 12px;
+        }
+
+        /* ============================================================
+                   GREETING
+                   ============================================================ */
+        .greeting {
+            margin-bottom: 16px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .greeting i {
+            color: var(--warning);
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <!-- ============================================================
+    LOCAL WARNING
+    ============================================================ -->
+    <div id="local-warning">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        ⚠️ يجب تشغيل الصفحة من خادم محلي أو استضافة (localhost / Firebase Hosting / Netlify / Vercel)، وليس بفتح الملف مباشرة.
+        <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+
+    <!-- ============================================================
+    TOAST CONTAINER
+    ============================================================ -->
+    <div id="toast-container"></div>
+
+    <!-- ============================================================
+    LOADER
+    ============================================================ -->
+    <div id="loader">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- ============================================================
+    LOGIN SCREEN
+    ============================================================ -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h2>🔐 دخول المشرف</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="username" class="form-control" required placeholder="admin" />
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="password" class="form-control" required placeholder="••••••" />
+                </div>
+                <button type="submit" class="btn">دخول</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    DASHBOARD SCREEN
+    ============================================================ -->
+    <div id="dashboard-screen">
+
+        <!-- ==================== HEADER ==================== -->
+        <header>
+            <h2><i class="fa-solid fa-pen-to-square"></i> إدارة الامتحانات</h2>
+            <div class="header-actions">
+                <button class="icon-btn" id="theme-toggle" title="الوضع"><i class="fa-solid fa-moon"></i></button>
+                <button class="icon-btn" id="logout-btn" title="خروج"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </header>
+
+        <!-- ==================== MAIN ==================== -->
+        <div class="main-container">
+
+            <!-- Greeting -->
+            <div class="greeting">
+                مرحبًا  👋
+            </div>
+
+            <!-- ==================== STATS ==================== -->
+            <div class="dashboard-stats" id="stats-container">
+                <div class="stat-card">
+                    <span class="stat-icon">📚</span>
+                    <span class="stat-number" id="stat-exams">0</span>
+                    <span class="stat-label">الامتحانات</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">❓</span>
+                    <span class="stat-number" id="stat-questions">0</span>
+                    <span class="stat-label">الأسئلة</span>
+                </div>
+            </div>
+
+            <!-- ==================== TABS ==================== -->
+            <div class="tabs">
+                <button class="tab-btn active" data-target="exams-tab">
+                    <i class="fa-solid fa-list"></i> الامتحانات
+                </button>
+                <button class="tab-btn" data-target="create-tab">
+                    <i class="fa-solid fa-plus-circle"></i> إنشاء امتحان
+                </button>
+            </div>
+
+            <!-- ==================== EXAMS TAB ==================== -->
+            <div id="exams-tab" class="tab-content active">
+                <div class="controls-section">
+                    <h3><i class="fa-solid fa-book-open"></i> قائمة الامتحانات</h3>
+                    <button class="btn" onclick="switchTab('create-tab')">
+                        <i class="fa-solid fa-plus"></i> امتحان جديد
+                    </button>
+                </div>
+                <div id="exams-container" class="exam-grid"></div>
+            </div>
+
+            <!-- ==================== CREATE TAB ==================== -->
+            <div id="create-tab" class="tab-content">
+                <div class="controls-section">
+                    <h3 id="form-title"><i class="fa-solid fa-pencil"></i> إنشاء امتحان جديد</h3>
+                    <button class="btn" style="background:var(--text-muted);" onclick="resetForm()">
+                        <i class="fa-solid fa-arrow-right"></i> إلغاء
+                    </button>
+                </div>
+
+                <form id="exam-form">
+                    <input type="hidden" id="edit-exam-id" />
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>اسم الامتحان *</label>
+                            <input type="text" id="exam-name" class="form-control" required placeholder="مثال: اختبار الفصل الأول" />
+                        </div>
+                        <div class="form-group">
+                            <label>المادة *</label>
+                            <select id="exam-subject" class="form-control" required>
+                                <option value="">اختر المادة</option>
+                                <option value="اللغة العربية">اللغة العربية</option>
+                                <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+                                <option value="الرياضيات">الرياضيات</option>
+                                <option value="العلوم">العلوم</option>
+                                <option value="الدراسات الاجتماعية">الدراسات الاجتماعية</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>المدة (دقائق) *</label>
+                            <input type="number" id="exam-duration" class="form-control" value="30" min="1" required />
+                        </div>
+                        <div class="form-group">
+                            <label>الصف *</label>
+                            <input type="text" id="exam-grade" class="form-control" value="الصف الثالث الإعدادي" disabled style="background:var(--bg);opacity:0.8;" />
+                            <input type="hidden" id="exam-grade-hidden" value="third-prep" />
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Questions Section -->
+                    <div class="question-counter">
+                        <span><i class="fa-regular fa-list"></i> الأسئلة</span>
+                        <span class="badge" id="q-count">0</span>
+                    </div>
+
+                    <div id="questions-container"></div>
+
+                    <button type="button" class="btn-add-q" onclick="addQuestion()" id="add-q-btn">
+                        <i class="fa-solid fa-plus"></i> إضافة سؤال
+                    </button>
+
+                    <hr />
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn" id="save-exam-btn">
+                            <i class="fa-solid fa-save"></i> حفظ الامتحان
+                        </button>
+                        <button type="button" class="btn btn-info" onclick="saveAndCopy()">
+                            <i class="fa-solid fa-copy"></i> حفظ ونسخ الرابط
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div><!-- /main-container -->
+
+        <!-- ==================== FOOTER ==================== -->
+        <footer class="footer">
+            <span>Powered by <i class="fa-solid fa-star"></i> Elsayd Elmaghraby</span>
+        </footer>
+
+    </div><!-- /dashboard-screen -->
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script type="module">
+        // ============================================================
+        // CHECK FILE PROTOCOL
+        // ============================================================
+        if (window.location.protocol === 'file:') {
+            const warning = document.getElementById('local-warning');
+            warning.style.display = 'block';
+            console.warn('⚠️ الصفحة تعمل محلياً (file://). يُرجى استخدام خادم محلي أو استضافة');
+        }
+
+        // ============================================================
+        // FIREBASE IMPORTS
+        // ============================================================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            getDocs,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            serverTimestamp,
+            query,
+            limit,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+        // ============================================================
+        // FIREBASE CONFIG
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyD6b_KGaj2-tC4LB-jUuIf3nAa4XPuZJ1o",
+            authDomain: "top-students-exams.firebaseapp.com",
+            projectId: "top-students-exams",
+            storageBucket: "top-students-exams.firebasestorage.app",
+            messagingSenderId: "321304148870",
+            appId: "1:321304148870:web:21f412ad530525918e0a07",
+            measurementId: "G-ETLH5VCC8N"
+        };
+
+        // ============================================================
+        // CLOUDINARY CONFIG
+        // ============================================================
+        const CLOUDINARY_CLOUD_NAME = "vecuogdp";
+        const CLOUDINARY_UPLOAD_PRESET = "exam_images";
+        const CLOUDINARY_UPLOAD_URL =
+            `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+
+        // ============================================================
+        // INIT FIREBASE
+        // ============================================================
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        console.log("✅ Firebase initialized");
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        let allExams = [];
+        let questions = [];
+        let editingId = null;
+        let unsubscribeExams = null;
+        let imageUploadStates = {};
+        let isSaving = false;
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        const toastContainer = document.getElementById('toast-container');
+        const loader = document.getElementById('loader');
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        function showToast(msg, type = 'success', duration = 4000) {
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation'
+            };
+            t.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i> ${msg}`;
+            toastContainer.appendChild(t);
+            setTimeout(() => { if (t.parentNode) t.remove(); }, duration);
+        }
+
+        // ============================================================
+        // LOADER
+        // ============================================================
+        function showLoader() { loader.style.display = 'flex'; }
+
+        function hideLoader() { loader.style.display = 'none'; }
+
+        // ============================================================
+        // LOGIN
+        // ============================================================
+        const ADMIN_USER = 'admin';
+        const ADMIN_PASS = '123456';
+
+        function checkLogin() {
+            if (sessionStorage.getItem('examLoggedIn') === 'true') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('dashboard-screen').style.display = 'flex';
+                loadExams();
+                return true;
+            }
+            return false;
+        }
+        checkLogin();
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value.trim();
+            if (u === ADMIN_USER && p === ADMIN_PASS) {
+                sessionStorage.setItem('examLoggedIn', 'true');
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('dashboard-screen').style.display = 'flex';
+                showToast('تم تسجيل الدخول بنجاح');
+                loadExams();
+            } else {
+                showToast('اسم المستخدم أو كلمة المرور غير صحيحة', 'error');
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            sessionStorage.removeItem('examLoggedIn');
+            if (unsubscribeExams) unsubscribeExams();
+            location.reload();
+        });
+
+        // ============================================================
+        // THEME
+        // ============================================================
+        const themeBtn = document.getElementById('theme-toggle');
+        const savedTheme = localStorage.getItem('examTheme') || 'light';
+        document.body.setAttribute('data-theme', savedTheme);
+        themeBtn.innerHTML = savedTheme === 'dark' ?
+            '<i class="fa-solid fa-sun"></i>' :
+            '<i class="fa-solid fa-moon"></i>';
+
+        themeBtn.addEventListener('click', () => {
+            const cur = document.body.getAttribute('data-theme');
+            const next = cur === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', next);
+            themeBtn.innerHTML = next === 'dark' ?
+                '<i class="fa-solid fa-sun"></i>' :
+                '<i class="fa-solid fa-moon"></i>';
+            localStorage.setItem('examTheme', next);
+        });
+
+        // ============================================================
+        // TABS
+        // ============================================================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(btn.dataset.target).classList.add('active');
+            });
+        });
+
+        window.switchTab = (id) => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.tab-btn[data-target="${id}"]`)?.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        };
+
+        // ============================================================
+        // UPDATE STATS
+        // ============================================================
+        function updateStats(exams) {
+            const totalExams = exams.length;
+            let totalQuestions = 0;
+
+            exams.forEach(exam => {
+                const qs = exam.questions || [];
+                totalQuestions += qs.length;
+            });
+
+            document.getElementById('stat-exams').textContent = totalExams;
+            document.getElementById('stat-questions').textContent = totalQuestions;
+        }
+
+        // ============================================================
+        // LOAD EXAMS
+        // ============================================================
+        function loadExams() {
+            if (unsubscribeExams) unsubscribeExams();
+
+            const q = query(collection(db, "exams"), limit(100));
+
+            unsubscribeExams = onSnapshot(q, (snapshot) => {
+                allExams = [];
+                snapshot.forEach(docSnap => {
+                    allExams.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                allExams.sort((a, b) => {
+                    const dateA = a.createdAt?.toMillis?.() || 0;
+                    const dateB = b.createdAt?.toMillis?.() || 0;
+                    return dateB - dateA;
+                });
+                updateStats(allExams);
+                renderExams();
+            }, (err) => {
+                console.error("❌ Error loading exams:", err);
+                showToast('خطأ في تحميل الامتحانات: ' + err.message, 'error');
+            });
+        }
+
+        // ============================================================
+        // RENDER EXAMS
+        // ============================================================
+        function renderExams() {
+            const container = document.getElementById('exams-container');
+            if (!container) return;
+
+            if (!allExams.length) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="empty-icon">📚</span>
+                        <p>لا توجد امتحانات حتى الآن</p>
+                        <button class="btn" onclick="switchTab('create-tab')">
+                            <i class="fa-solid fa-plus"></i> إنشاء امتحان جديد
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            allExams.forEach(exam => {
+                const qs = exam.questions || [];
+                const card = document.createElement('div');
+                card.className = 'exam-card';
+                card.innerHTML = `
+                    <h4>${exam.name || 'بدون اسم'}</h4>
+                    <p><i class="fa-solid fa-book"></i> المادة: ${exam.subject || 'غير محدد'}</p>
+                    <p><i class="fa-solid fa-graduation-cap"></i> ${exam.gradeDisplay || 'الصف الثالث الإعدادي'}</p>
+                    <p><i class="fa-regular fa-clock"></i> المدة: ${exam.duration || 30} دقيقة</p>
+                    <p><i class="fa-regular fa-repeat"></i> المحاولات: غير محدود</p>
+                    <p><i class="fa-regular fa-list"></i> الأسئلة: ${qs.length}</p>
+                    <div class="exam-questions">
+                        ${qs.slice(0, 3).map((q, i) =>
+                            `<div class="q-item"><strong>${i+1}.</strong> ${q.text || 'سؤال'} ${q.imageUrl ? '📷' : ''}</div>`
+                        ).join('')}
+                        ${qs.length > 3 ? `<div class="q-item" style="color:var(--text-muted);">... و ${qs.length - 3} أسئلة أخرى</div>` : ''}
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn-sm btn-edit" onclick="editExam('${exam.id}')"><i class="fa-solid fa-pen"></i> تعديل</button>
+                        <button class="btn-sm btn-delete" onclick="deleteExam('${exam.id}')"><i class="fa-solid fa-trash"></i> حذف</button>
+                        <button class="btn-sm btn-copy" onclick="copyExamLink('${exam.id}')"><i class="fa-solid fa-copy"></i> نسخ الرابط</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ============================================================
+        // COPY EXAM LINK
+        // ============================================================
+        window.copyExamLink = async (id) => {
+            const baseUrl = window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/');
+            const link = `${baseUrl}exam-student.html?id=${id}`;
+            try {
+                await navigator.clipboard.writeText(link);
+                showToast('✅ تم نسخ رابط الامتحان');
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = link;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                showToast('✅ تم نسخ الرابط');
+            }
+        };
+
+        // ============================================================
+        // DELETE EXAM
+        // ============================================================
+        window.deleteExam = async (id) => {
+            if (!confirm('هل أنت متأكد من حذف هذا الامتحان؟')) return;
+            try {
+                showLoader();
+                await deleteDoc(doc(db, "exams", id));
+                showToast('تم حذف الامتحان');
+            } catch (e) {
+                console.error("❌ Error deleting exam:", e);
+                showToast('خطأ في الحذف: ' + e.message, 'error');
+            } finally {
+                hideLoader();
+            }
+        };
+
+        // ============================================================
+        // EDIT EXAM
+        // ============================================================
+        window.editExam = (id) => {
+            const exam = allExams.find(e => e.id === id);
+            if (!exam) { showToast('الامتحان غير موجود', 'error'); return; }
+
+            editingId = id;
+            document.getElementById('edit-exam-id').value = id;
+            document.getElementById('exam-name').value = exam.name || '';
+            document.getElementById('exam-subject').value = exam.subject || '';
+            document.getElementById('exam-grade-hidden').value = exam.grade || 'third-prep';
+            document.getElementById('exam-duration').value = exam.duration || 30;
+            document.getElementById('form-title').textContent = '✏️ تعديل الامتحان';
+
+            questions = (exam.questions || []).map(q => ({
+                text: q.text || '',
+                options: q.options || ['', '', '', ''],
+                correct: q.correct !== undefined ? q.correct : 0,
+                explanation: q.explanation || '',
+                imageUrl: q.imageUrl || null,
+                imageFile: null
+            }));
+            imageUploadStates = {};
+            renderQuestions();
+
+            switchTab('create-tab');
+        };
+
+        // ============================================================
+        // RESET FORM
+        // ============================================================
+        window.resetForm = () => {
+            document.getElementById('edit-exam-id').value = '';
+            document.getElementById('exam-name').value = '';
+            document.getElementById('exam-subject').value = '';
+            document.getElementById('exam-grade-hidden').value = 'third-prep';
+            document.getElementById('exam-duration').value = 30;
+            document.getElementById('form-title').textContent = '📝 إنشاء امتحان جديد';
+            questions = [];
+            imageUploadStates = {};
+            renderQuestions();
+            editingId = null;
+            switchTab('exams-tab');
+        };
+
+        // ============================================================
+        // IMAGE COMPRESSION
+        // ============================================================
+        function compressImage(file, maxWidth = 1600, maxHeight = 1600, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                if (file.size <= 2 * 1024 * 1024) {
+                    resolve({
+                        blob: file,
+                        mimeType: file.type,
+                        width: 0,
+                        height: 0,
+                        originalSize: file.size,
+                        compressedSize: file.size,
+                        wasCompressed: false
+                    });
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxWidth || height > maxHeight) {
+                            const ratio = Math.min(maxWidth / width, maxHeight / height);
+                            width = Math.round(width * ratio);
+                            height = Math.round(height * ratio);
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        let mimeType = 'image/webp';
+                        let outputQuality = quality;
+
+                        try {
+                            const testCanvas = document.createElement('canvas');
+                            testCanvas.width = 1;
+                            testCanvas.height = 1;
+                            const supportsWebP = testCanvas.toDataURL('image/webp').indexOf('image/webp') !== -1;
+                            if (!supportsWebP) {
+                                mimeType = 'image/jpeg';
+                                outputQuality = Math.min(quality, 0.85);
+                            }
+                        } catch (err) {
+                            mimeType = 'image/jpeg';
+                            outputQuality = Math.min(quality, 0.85);
+                        }
+
+                        canvas.toBlob((blob) => {
+                            if (!blob) {
+                                reject(new Error('فشل ضغط الصورة'));
+                                return;
+                            }
+                            resolve({
+                                blob: blob,
+                                mimeType: mimeType,
+                                width: width,
+                                height: height,
+                                originalSize: file.size,
+                                compressedSize: blob.size,
+                                wasCompressed: true
+                            });
+                        }, mimeType, outputQuality);
+                    };
+                    img.onerror = () => reject(new Error('فشل تحميل الصورة'));
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => reject(new Error('فشل قراءة الملف'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ============================================================
+        // UPLOAD IMAGE TO CLOUDINARY
+        // ============================================================
+        async function uploadImageToCloudinary(file, questionIndex) {
+            if (!file) throw new Error("لم يتم اختيار صورة");
+            if (!file.type.startsWith("image/")) throw new Error("الملف المختار ليس صورة");
+
+            try {
+                console.log(`📸 Starting Cloudinary upload for question ${questionIndex}...`);
+
+                const compressed = await compressImage(file, 1600, 1600, 0.82);
+
+                const formData = new FormData();
+                const ext = compressed.mimeType.split('/')[1] || 'webp';
+                const fileName = `exam-question-${Date.now()}.${ext}`;
+
+                formData.append("file", compressed.blob, fileName);
+                formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+                console.log("📤 Sending upload request to Cloudinary...");
+
+                const response = await fetch(CLOUDINARY_UPLOAD_URL, {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                console.log("☁️ Cloudinary response:", data);
+
+                if (!response.ok) {
+                    console.error("❌ Cloudinary error:", data);
+                    throw new Error(
+                        data?.error?.message ||
+                        `Cloudinary upload failed: ${response.status} ${response.statusText}`
+                    );
+                }
+
+                if (!data.secure_url) {
+                    throw new Error("Cloudinary لم يرجع رابط الصورة");
+                }
+
+                console.log("✅ Image uploaded successfully");
+                return data.secure_url;
+
+            } catch (error) {
+                console.error("❌ Cloudinary upload error:", error);
+                throw error;
+            }
+        }
+
+        // ============================================================
+        // UPLOAD ALL IMAGES
+        // ============================================================
+        async function uploadAllImages() {
+            const results = [];
+
+            const pendingUploads = [];
+            for (let i = 0; i < questions.length; i++) {
+                const q = questions[i];
+                if (q.imageFile && !q.imageUrl) {
+                    pendingUploads.push(i);
+                }
+            }
+
+            if (pendingUploads.length === 0) {
+                return results;
+            }
+
+            console.log(`📸 Uploading ${pendingUploads.length} images to Cloudinary`);
+            showToast(`جاري رفع ${pendingUploads.length} صورة إلى Cloudinary...`, 'info', 3000);
+
+            for (let i = 0; i < pendingUploads.length; i++) {
+                const index = pendingUploads[i];
+                const q = questions[index];
+
+                updateUploadStatus(index, 'uploading', Math.round((i / pendingUploads.length) * 100));
+
+                try {
+                    const imageUrl = await uploadImageToCloudinary(q.imageFile, index);
+                    q.imageUrl = imageUrl;
+                    q.imageFile = null;
+
+                    results.push({ index, url: imageUrl });
+                    updateUploadStatus(index, 'success', 100);
+
+                } catch (error) {
+                    console.error(`❌ Failed to upload image for question ${index}:`, error);
+                    updateUploadStatus(index, 'error', 0);
+                    throw new Error(`فشل رفع صورة السؤال رقم ${index + 1}: ${error.message}`);
+                }
+            }
+
+            return results;
+        }
+
+        // ============================================================
+        // UPDATE UPLOAD STATUS
+        // ============================================================
+        function updateUploadStatus(index, status, progress = 0) {
+            const statusElement = document.getElementById(`upload-status-${index}`);
+            if (!statusElement) return;
+
+            imageUploadStates[index] = { status, progress };
+
+            switch (status) {
+                case 'idle':
+                    statusElement.innerHTML = '';
+                    break;
+                case 'compressing':
+                    statusElement.innerHTML = `
+                        <span class="spinner-small"></span>
+                        <span style="color: var(--info);">جاري تجهيز الصورة...</span>
+                    `;
+                    break;
+                case 'uploading':
+                    statusElement.innerHTML = `
+                        <span class="spinner-small"></span>
+                        <span style="color: var(--info);">جاري رفع الصورة إلى Cloudinary... ${Math.min(progress + 10, 90)}%</span>
+                        <div class="upload-progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min(progress + 10, 90)}%;"></div>
+                        </div>
+                    `;
+                    break;
+                case 'success':
+                    statusElement.innerHTML = `
+                        <i class="fa-solid fa-check-circle" style="color: var(--success);"></i>
+                        <span style="color: var(--success);">تم رفع الصورة ✓</span>
+                    `;
+                    break;
+                case 'error':
+                    statusElement.innerHTML = `
+                        <i class="fa-solid fa-circle-exclamation" style="color: var(--danger);"></i>
+                        <span style="color: var(--danger);">فشل رفع الصورة</span>
+                    `;
+                    break;
+                case 'pending':
+                    statusElement.innerHTML = `
+                        <i class="fa-regular fa-clock" style="color: var(--warning);"></i>
+                        <span style="color: var(--warning);">سيتم رفع الصورة عند حفظ الامتحان</span>
+                    `;
+                    break;
+                default:
+                    statusElement.innerHTML = '';
+            }
+        }
+
+        // ============================================================
+        // HANDLE IMAGE SELECT
+        // ============================================================
+        function handleImageSelect(index, file) {
+            if (!file) return;
+
+            const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
+            if (!validTypes.includes(file.type)) {
+                showToast('صيغة الصورة غير مدعومة. استخدم JPG, PNG, أو WEBP', 'error');
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('حجم الصورة يتجاوز 10 ميجابايت', 'error');
+                return;
+            }
+
+            questions[index].imageFile = file;
+            questions[index].imageUrl = null;
+
+            const previewContainer = document.getElementById(`image-preview-${index}`);
+            if (previewContainer) {
+                const objectUrl = URL.createObjectURL(file);
+                previewContainer.innerHTML = `
+                    <div class="image-preview">
+                        <img src="${objectUrl}" alt="معاينة الصورة" />
+                        <button type="button" class="remove-image-btn" onclick="removeImage(${index})">
+                            <i class="fa-solid fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="upload-status" id="upload-status-${index}">
+                        <i class="fa-regular fa-clock" style="color: var(--warning);"></i>
+                        <span style="color: var(--warning);">سيتم رفع الصورة عند حفظ الامتحان</span>
+                    </div>
+                `;
+                imageUploadStates[index] = { status: 'pending', progress: 0 };
+
+                showToast('تم اختيار الصورة، سيتم رفعها عند حفظ الامتحان', 'info');
+            }
+        }
+
+        // ============================================================
+        // REMOVE IMAGE
+        // ============================================================
+        window.removeImage = (index) => {
+            questions[index].imageUrl = null;
+            questions[index].imageFile = null;
+            delete imageUploadStates[index];
+
+            const previewContainer = document.getElementById(`image-preview-${index}`);
+            if (previewContainer) {
+                const img = previewContainer.querySelector('img');
+                if (img && img.src && img.src.startsWith('blob:')) {
+                    URL.revokeObjectURL(img.src);
+                }
+                previewContainer.innerHTML = `
+                    <div style="color: var(--text-muted); font-size: 13px;">
+                        <i class="fa-regular fa-image"></i> لا توجد صورة
+                    </div>
+                `;
+            }
+
+            showToast('تم حذف الصورة', 'info');
+        };
+
+        // ============================================================
+        // RENDER QUESTIONS
+        // ============================================================
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            questions.forEach((q, idx) => {
+                const div = document.createElement('div');
+                div.className = 'q-group';
+
+                let imageSection = `
+                    <div class="image-upload-section">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <button type="button" class="image-upload-btn" onclick="document.getElementById('image-input-${idx}').click()">
+                                <i class="fa-solid fa-image"></i> 📷 إضافة صورة للسؤال
+                            </button>
+                            <input type="file" id="image-input-${idx}" accept="image/jpeg,image/png,image/webp" 
+                                   style="display:none;" 
+                                   onchange="handleImageSelect(${idx}, this.files[0])" />
+                            <span style="font-size:12px;color:var(--text-muted);">JPG, PNG, WEBP (حد أقصى 10MB)</span>
+                        </div>
+                        <div id="image-preview-${idx}" style="margin-top:8px;">
+                `;
+
+                if (q.imageUrl) {
+                    imageSection += `
+                        <div class="image-preview">
+                            <img src="${q.imageUrl}" alt="صورة السؤال" />
+                            <button type="button" class="remove-image-btn" onclick="removeImage(${idx})">
+                                <i class="fa-solid fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="upload-status" id="upload-status-${idx}">
+                            <i class="fa-solid fa-check-circle" style="color: var(--success);"></i>
+                            <span style="color: var(--success);">تم رفع الصورة ✓</span>
+                        </div>
+                    `;
+                } else if (q.imageFile) {
+                    const objectUrl = URL.createObjectURL(q.imageFile);
+                    imageSection += `
+                        <div class="image-preview">
+                            <img src="${objectUrl}" alt="معاينة الصورة" />
+                            <button type="button" class="remove-image-btn" onclick="removeImage(${idx})">
+                                <i class="fa-solid fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="upload-status" id="upload-status-${idx}">
+                            <i class="fa-regular fa-clock" style="color: var(--warning);"></i>
+                            <span style="color: var(--warning);">سيتم رفع الصورة عند حفظ الامتحان</span>
+                        </div>
+                    `;
+                } else {
+                    imageSection += `
+                        <div style="color: var(--text-muted); font-size: 13px;">
+                            <i class="fa-regular fa-image"></i> لا توجد صورة
+                        </div>
+                    `;
+                }
+
+                imageSection += `
+                        </div>
+                    </div>
+                `;
+
+                div.innerHTML = `
+                    <div class="q-header">
+                        <strong>سؤال ${idx + 1}</strong>
+                        <button type="button" class="btn-remove-q" onclick="removeQuestion(${idx})">
+                            <i class="fa-solid fa-trash"></i> حذف
+                        </button>
+                    </div>
+                    <div class="form-group">
+                        <label>نص السؤال</label>
+                        <input type="text" class="form-control q-text" value="${q.text || ''}" placeholder="اكتب السؤال..." />
+                    </div>
+                    ${imageSection}
+                    <div class="options-grid">
+                        <div class="form-group"><label>الاختيار 1</label><input type="text" class="form-control q-opt" data-idx="0" value="${q.options[0] || ''}" /></div>
+                        <div class="form-group"><label>الاختيار 2</label><input type="text" class="form-control q-opt" data-idx="1" value="${q.options[1] || ''}" /></div>
+                        <div class="form-group"><label>الاختيار 3</label><input type="text" class="form-control q-opt" data-idx="2" value="${q.options[2] || ''}" /></div>
+                        <div class="form-group"><label>الاختيار 4</label><input type="text" class="form-control q-opt" data-idx="3" value="${q.options[3] || ''}" /></div>
+                    </div>
+                    <div class="form-group">
+                        <label>الإجابة الصحيحة</label>
+                        <select class="form-control q-correct">
+                            <option value="0" ${q.correct === 0 ? 'selected' : ''}>الاختيار 1</option>
+                            <option value="1" ${q.correct === 1 ? 'selected' : ''}>الاختيار 2</option>
+                            <option value="2" ${q.correct === 2 ? 'selected' : ''}>الاختيار 3</option>
+                            <option value="3" ${q.correct === 3 ? 'selected' : ''}>الاختيار 4</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>شرح الإجابة الصحيحة (اختياري)</label>
+                        <textarea class="form-control q-explanation" rows="3" placeholder="اكتب شرحاً للإجابة الصحيحة...">${q.explanation || ''}</textarea>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            document.getElementById('q-count').textContent = questions.length;
+            document.getElementById('add-q-btn').style.display = questions.length >= 100 ? 'none' : 'block';
+        }
+
+        // ============================================================
+        // ADD / REMOVE QUESTION
+        // ============================================================
+        window.addQuestion = () => {
+            if (questions.length >= 100) {
+                showToast('الحد الأقصى 100 سؤال', 'warning');
+                return;
+            }
+            questions.push({ text: '', options: ['', '', '', ''], correct: 0, explanation: '', imageUrl: null,
+                imageFile: null });
+            renderQuestions();
+        };
+
+        window.removeQuestion = (idx) => {
+            if (questions.length <= 1) {
+                showToast('يجب أن يكون سؤال واحد على الأقل', 'warning');
+                return;
+            }
+            questions.splice(idx, 1);
+            const newStates = {};
+            let newIdx = 0;
+            for (let i = 0; i < questions.length; i++) {
+                if (imageUploadStates[i] !== undefined) {
+                    newStates[newIdx] = imageUploadStates[i];
+                }
+                newIdx++;
+            }
+            imageUploadStates = newStates;
+            renderQuestions();
+        };
+
+        window.handleImageSelect = handleImageSelect;
+
+        // ============================================================
+        // COLLECT QUESTIONS
+        // ============================================================
+        function collectQuestions() {
+            const groups = document.querySelectorAll('.q-group');
+            const result = [];
+            groups.forEach((g, idx) => {
+                const text = g.querySelector('.q-text').value.trim();
+                const opts = [];
+                g.querySelectorAll('.q-opt').forEach(inp => opts.push(inp.value.trim()));
+                const correct = parseInt(g.querySelector('.q-correct').value) || 0;
+                const explanation = g.querySelector('.q-explanation').value.trim();
+                const imageUrl = questions[idx]?.imageUrl || null;
+
+                result.push({ text, options: opts, correct, explanation, imageUrl });
+            });
+            return result;
+        }
+
+        // ============================================================
+        // SAVE EXAM
+        // ============================================================
+        async function saveExam(copyLink = false) {
+            if (isSaving) {
+                showToast('جاري حفظ الامتحان، يرجى الانتظار...', 'warning');
+                return;
+            }
+
+            if (window.location.protocol === 'file:') {
+                showToast('⚠️ يجب تشغيل الصفحة من خادم محلي أو استضافة (localhost) حتى تعمل عمليات رفع الصور بشكل صحيح.',
+                    'error', 6000);
+                return;
+            }
+
+            const id = document.getElementById('edit-exam-id').value;
+            const name = document.getElementById('exam-name').value.trim();
+            const subject = document.getElementById('exam-subject').value;
+            const grade = 'third-prep';
+            const gradeDisplay = 'الصف الثالث الإعدادي';
+            const duration = parseInt(document.getElementById('exam-duration').value) || 30;
+            const maxAttempts = 'unlimited';
+
+            if (!name) { showToast('يرجى إدخال اسم الامتحان', 'error'); return; }
+            if (!subject) { showToast('يرجى اختيار المادة', 'error'); return; }
+
+            const qs = collectQuestions();
+            if (qs.length < 1) { showToast('أضف سؤالاً واحداً على الأقل', 'error'); return; }
+
+            let hasInvalidData = false;
+            qs.forEach((q, idx) => {
+                if (!q.text || q.text.trim() === '') {
+                    showToast(`السؤال ${idx + 1} لا يحتوي على نص`, 'error');
+                    hasInvalidData = true;
+                }
+                q.options.forEach((opt, optIdx) => {
+                    if (!opt || opt.trim() === '') {
+                        showToast(`الاختيار ${optIdx + 1} في السؤال ${idx + 1} فارغ`, 'error');
+                        hasInvalidData = true;
+                    }
+                });
+            });
+            if (hasInvalidData) return;
+
+            isSaving = true;
+            document.getElementById('save-exam-btn').disabled = true;
+            const copyBtn = document.querySelector('button[onclick="saveAndCopy()"]');
+            if (copyBtn) copyBtn.disabled = true;
+
+            try {
+                showLoader();
+                console.log("📤 Saving exam data:", { name, subject, grade, gradeDisplay, duration, maxAttempts,
+                    questionsCount: qs.length });
+
+                if (questions.some(q => q.imageFile)) {
+                    showToast('جاري تجهيز الصور ورفعها إلى Cloudinary...', 'info', 3000);
+                    await uploadAllImages();
+                }
+
+                for (let i = 0; i < questions.length; i++) {
+                    if (questions[i].imageUrl) {
+                        qs[i].imageUrl = questions[i].imageUrl;
+                    }
+                }
+
+                const data = {
+                    name,
+                    subject,
+                    grade,
+                    gradeDisplay,
+                    duration,
+                    maxAttempts,
+                    questions: qs,
+                    attempts: 'unlimited',
+                    updatedAt: serverTimestamp()
+                };
+
+                let docId = id;
+
+                if (!docId) {
+                    const examRef = doc(collection(db, "exams"));
+                    docId = examRef.id;
+                    console.log(`📝 Created new exam ID: ${docId}`);
+
+                    await setDoc(doc(db, "exams", docId), {
+                        ...data,
+                        createdAt: serverTimestamp()
+                    });
+                    console.log("✅ Exam created successfully:", docId);
+                    showToast('✅ تم حفظ الامتحان ورفع الصور بنجاح ✓');
+                } else {
+                    await updateDoc(doc(db, "exams", id), data);
+                    console.log("✅ Exam updated successfully:", id);
+                    showToast('✅ تم تحديث الامتحان بنجاح');
+                }
+
+                resetForm();
+                if (copyLink && docId) {
+                    await window.copyExamLink(docId);
+                }
+                switchTab('exams-tab');
+
+            } catch (error) {
+                console.error("❌ Save exam error:", error);
+                let userMessage = 'خطأ في حفظ الامتحان';
+                if (error.code === 'permission-denied') {
+                    userMessage = 'خطأ في حفظ الامتحان: صلاحيات غير كافية. تأكد من إعدادات الأمان في Firestore';
+                } else if (error.code === 'unavailable') {
+                    userMessage = 'خطأ في حفظ الامتحان: Firebase غير متصل. تأكد من اتصالك بالإنترنت';
+                } else if (error.message) {
+                    userMessage = `خطأ في حفظ الامتحان: ${error.message}`;
+                }
+                showToast(userMessage, 'error', 6000);
+            } finally {
+                hideLoader();
+                isSaving = false;
+                document.getElementById('save-exam-btn').disabled = false;
+                const copyBtn = document.querySelector('button[onclick="saveAndCopy()"]');
+                if (copyBtn) copyBtn.disabled = false;
+            }
+        }
+
+        window.saveAndCopy = () => saveExam(true);
+
+        document.getElementById('exam-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveExam(false);
+        });
+
+        // ============================================================
+        // TEST FIRESTORE CONNECTION
+        // ============================================================
+        async function testFirestoreConnection() {
+            try {
+                console.log("🔍 Testing Firestore connection...");
+                const testRef = collection(db, "exams");
+                const q = query(testRef, limit(1));
+                const snapshot = await getDocs(q);
+                console.log("✅ Firestore connection test successful.");
+                console.log(`📊 Found ${snapshot.size} document(s).`);
+                return true;
+            } catch (error) {
+                console.error("❌ Firestore connection test failed:");
+                console.error("   Error code:", error.code);
+                console.error("   Error message:", error.message);
+                return false;
+            }
+        }
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        renderQuestions();
+
+        // Make functions globally accessible for inline onclick handlers
+        window.showToast = showToast;
+        window.resetForm = resetForm;
+        window.addQuestion = addQuestion;
+        window.removeQuestion = removeQuestion;
+        window.saveAndCopy = saveAndCopy;
+        window.handleImageSelect = handleImageSelect;
+        window.removeImage = removeImage;
+
+        console.log('✅ نظام إدارة الامتحانات جاهز (مع Cloudinary)');
+        console.log('✅ جميع الامتحانات مخصصة للصف الثالث الإعدادي');
+        console.log('✅ المحاولات غير محدودة');
+        console.log('✅ Firestore collection: exams');
+        console.log('✅ Cloudinary Cloud Name:', CLOUDINARY_CLOUD_NAME);
+        console.log('✅ Cloudinary Upload Preset:', CLOUDINARY_UPLOAD_PRESET);
+
+        // Test connection after a moment
+        setTimeout(() => {
+            testFirestoreConnection();
+        }, 1500);
+    </script>
+</body>
+</html>
