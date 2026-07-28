@@ -705,6 +705,91 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+        /* ========== REVIEW RESPONSIVE FIX ========== */
+.review-item {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.review-item > div {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.review-explanation {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border-radius: 12px;
+    color: #64748b;
+    font-size: 0.88rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    overflow: hidden;
+}
+
+.review-explanation strong,
+.review-explanation span {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+#reviewContainer {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+#reviewList {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* حماية إضافية للموبايل */
+@media (max-width: 640px) {
+    #reviewContainer {
+        padding: 14px 12px;
+        border-radius: 18px;
+    }
+
+    .review-item {
+        padding: 16px 0;
+    }
+
+    .review-item > div:first-child {
+        font-size: 0.95rem !important;
+        line-height: 1.8 !important;
+    }
+
+    .review-explanation {
+        padding: 10px 12px;
+        font-size: 0.84rem;
+        line-height: 1.85;
+        border-radius: 10px;
+    }
+}
+
+@media (max-width: 420px) {
+    .review-explanation {
+        padding: 9px 10px;
+        font-size: 0.82rem;
+        line-height: 1.8;
+    }
+}
         .footer a, .footer a:visited, .footer a:hover, .footer a:active, .footer a:focus { color: inherit; font: inherit; font-weight: inherit; text-decoration: none; }
     </style>
 </head>
@@ -1474,41 +1559,92 @@
             saveResultError.textContent = '';
         }
 
-        function renderReview(answersDetails) {
-            let html = '';
-            answersDetails.forEach((item, idx) => {
-                let status = '';
-                let statusColor = '';
-                if (!item.isAnswered) {
-                    status = '⬜ غير مجاب';
-                    statusColor = '#854d0e';
-                } else if (item.isCorrect) {
-                    status = '✅ صحيح';
-                    statusColor = '#166534';
-                } else {
-                    status = '❌ خطأ';
-                    statusColor = '#991b1b';
-                }
-                const studentAns = item.isAnswered ? item.studentAnswer : '(لم يجب)';
-                html += `
-                    <div class="review-item">
-                        <div style="font-weight:700; font-size:1.05rem;">السؤال ${idx+1}: ${item.questionText}</div>
-                        <div class="text-small" style="margin-top:4px;">إجابتك: <strong>${studentAns}</strong></div>
-                        <div class="text-small">الإجابة الصحيحة: <strong>${item.correctAnswer}</strong></div>
-                        <div style="margin-top:4px;"><span class="badge" style="background:#f1f5f9; color:${statusColor}; font-weight:700;">${status}</span></div>
-                        ${item.explanation ? `<div class="text-muted text-small mt-1" style="padding:8px 12px; background:#f8fafc; border-radius:12px;">📘 ${item.explanation}</div>` : ''}
-                    </div>
-                `;
-            });
-            reviewList.innerHTML = html;
+       function renderReview(answersDetails) {
+    let html = '';
+
+    answersDetails.forEach((item, idx) => {
+        let status = '';
+        let statusColor = '';
+
+        if (!item.isAnswered) {
+            status = '⬜ غير مجاب';
+            statusColor = '#854d0e';
+        } else if (item.isCorrect) {
+            status = '✅ صحيح';
+            statusColor = '#166534';
+        } else {
+            status = '❌ خطأ';
+            statusColor = '#991b1b';
         }
 
-        reviewToggleBtn.addEventListener('click', () => {
-            state.isReviewMode = !state.isReviewMode;
-            reviewContainer.style.display = state.isReviewMode ? 'block' : 'none';
-            reviewToggleBtn.textContent = state.isReviewMode ? 'إخفاء المراجعة' : '📖 مراجعة الإجابات';
-        });
+        const studentAns = item.isAnswered
+            ? item.studentAnswer
+            : '(لم يجب)';
 
+        html += `
+            <div class="review-item">
+
+                <div style="
+                    font-weight:700;
+                    font-size:1.05rem;
+                    line-height:1.8;
+                    overflow-wrap:anywhere;
+                    word-break:break-word;
+                ">
+                    السؤال ${idx + 1}: ${item.questionText}
+                </div>
+
+                <div class="text-small" style="
+                    margin-top:6px;
+                    overflow-wrap:anywhere;
+                    word-break:break-word;
+                ">
+                    إجابتك:
+                    <strong>${studentAns}</strong>
+                </div>
+
+                <div class="text-small" style="
+                    overflow-wrap:anywhere;
+                    word-break:break-word;
+                ">
+                    الإجابة الصحيحة:
+                    <strong>${item.correctAnswer}</strong>
+                </div>
+
+                <div style="margin-top:6px;">
+                    <span
+                        class="badge"
+                        style="
+                            background:#f1f5f9;
+                            color:${statusColor};
+                            font-weight:700;
+                            max-width:100%;
+                            white-space:normal;
+                            overflow-wrap:anywhere;
+                            word-break:break-word;
+                        "
+                    >
+                        ${status}
+                    </span>
+                </div>
+
+                ${
+                    item.explanation
+                    ? `
+                        <div class="review-explanation">
+                            📘 <strong>شرح الإجابة:</strong><br>
+                            ${item.explanation}
+                        </div>
+                    `
+                    : ''
+                }
+
+            </div>
+        `;
+    });
+
+    reviewList.innerHTML = html;
+}
         // ================================================================
         //  SAVE RESULT TO FIRESTORE
         // ================================================================
