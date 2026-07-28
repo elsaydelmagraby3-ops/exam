@@ -1705,9 +1705,43 @@
         });
 
         // ================================================================
+        //  REVIEW TOGGLE - FIXED
+        // ================================================================
+        reviewToggleBtn.addEventListener('click', () => {
+            if (!state.resultData || !state.resultData.answersDetails) {
+                console.warn('لا توجد بيانات مراجعة');
+                return;
+            }
+
+            const isHidden =
+                reviewContainer.style.display === 'none' ||
+                reviewContainer.style.display === '';
+
+            if (isHidden) {
+                renderReview(state.resultData.answersDetails);
+                reviewContainer.style.display = 'block';
+                reviewToggleBtn.textContent = '📕 إخفاء المراجعة';
+
+                setTimeout(() => {
+                    reviewContainer.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }, 100);
+            } else {
+                reviewContainer.style.display = 'none';
+                reviewToggleBtn.textContent = '📖 مراجعة الإجابات';
+            }
+        });
+
+        // ================================================================
         //  INITIALIZATION
         // ================================================================
         async function init() {
+            // Ensure review is hidden on first load
+            reviewContainer.style.display = 'none';
+            reviewToggleBtn.textContent = '📖 مراجعة الإجابات';
+
             const sess = loadSession();
             if (sess && sess.examId) {
                 try {
