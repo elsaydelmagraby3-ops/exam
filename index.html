@@ -1815,6 +1815,46 @@
         };
 
         // ============================================================
+        // ESCAPE HTML
+        // ============================================================
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // ============================================================
+        // SYNC QUESTIONS FROM DOM
+        // ============================================================
+        function syncQuestionsFromDOM() {
+            const groups = document.querySelectorAll('.q-group');
+
+            groups.forEach((g, idx) => {
+                if (!questions[idx]) return;
+
+                const textInput = g.querySelector('.q-text');
+                const optionInputs = g.querySelectorAll('.q-opt');
+                const correctSelect = g.querySelector('.q-correct');
+                const explanationInput = g.querySelector('.q-explanation');
+
+                questions[idx].text = textInput ? textInput.value : '';
+                questions[idx].options = Array.from(optionInputs).map(input => input.value);
+                questions[idx].correct = correctSelect ? parseInt(correctSelect.value, 10) || 0 : 0;
+                questions[idx].explanation = explanationInput ? explanationInput.value : '';
+
+                if (questions[idx].imageUrl === undefined) {
+                    questions[idx].imageUrl = null;
+                }
+                if (questions[idx].imageFile === undefined) {
+                    questions[idx].imageFile = null;
+                }
+            });
+        }
+
+        // ============================================================
         // RENDER QUESTIONS
         // ============================================================
         function renderQuestions() {
@@ -1824,6 +1864,14 @@
             questions.forEach((q, idx) => {
                 const div = document.createElement('div');
                 div.className = 'q-group';
+
+                // استخدام escapeHtml للحماية
+                const escapedText = escapeHtml(q.text);
+                const escapedOpt0 = escapeHtml(q.options[0]);
+                const escapedOpt1 = escapeHtml(q.options[1]);
+                const escapedOpt2 = escapeHtml(q.options[2]);
+                const escapedOpt3 = escapeHtml(q.options[3]);
+                const escapedExplanation = escapeHtml(q.explanation);
 
                 let imageSection = `
                     <div class="image-upload-section">
@@ -1888,14 +1936,14 @@
                     </div>
                     <div class="form-group">
                         <label>نص السؤال</label>
-                        <input type="text" class="form-control q-text" value="${q.text || ''}" placeholder="اكتب السؤال..." />
+                        <input type="text" class="form-control q-text" value="${escapedText}" placeholder="اكتب السؤال..." />
                     </div>
                     ${imageSection}
                     <div class="options-grid">
-                        <div class="form-group"><label>الاختيار 1</label><input type="text" class="form-control q-opt" data-idx="0" value="${q.options[0] || ''}" /></div>
-                        <div class="form-group"><label>الاختيار 2</label><input type="text" class="form-control q-opt" data-idx="1" value="${q.options[1] || ''}" /></div>
-                        <div class="form-group"><label>الاختيار 3</label><input type="text" class="form-control q-opt" data-idx="2" value="${q.options[2] || ''}" /></div>
-                        <div class="form-group"><label>الاختيار 4</label><input type="text" class="form-control q-opt" data-idx="3" value="${q.options[3] || ''}" /></div>
+                        <div class="form-group"><label>الاختيار 1</label><input type="text" class="form-control q-opt" data-idx="0" value="${escapedOpt0}" /></div>
+                        <div class="form-group"><label>الاختيار 2</label><input type="text" class="form-control q-opt" data-idx="1" value="${escapedOpt1}" /></div>
+                        <div class="form-group"><label>الاختيار 3</label><input type="text" class="form-control q-opt" data-idx="2" value="${escapedOpt2}" /></div>
+                        <div class="form-group"><label>الاختيار 4</label><input type="text" class="form-control q-opt" data-idx="3" value="${escapedOpt3}" /></div>
                     </div>
                     <div class="form-group">
                         <label>الإجابة الصحيحة</label>
@@ -1908,7 +1956,7 @@
                     </div>
                     <div class="form-group">
                         <label>شرح الإجابة الصحيحة (اختياري)</label>
-                        <textarea class="form-control q-explanation" rows="3" placeholder="اكتب شرحاً للإجابة الصحيحة...">${q.explanation || ''}</textarea>
+                        <textarea class="form-control q-explanation" rows="3" placeholder="اكتب شرحاً للإجابة الصحيحة...">${escapedExplanation}</textarea>
                     </div>
                 `;
                 container.appendChild(div);
@@ -1919,33 +1967,54 @@
         }
 
         // ============================================================
-        // ADD / REMOVE QUESTION
+        // ADD QUESTION
         // ============================================================
         window.addQuestion = () => {
             if (questions.length >= 100) {
                 showToast('الحد الأقصى 100 سؤال', 'warning');
                 return;
             }
-            questions.push({ text: '', options: ['', '', '', ''], correct: 0, explanation: '', imageUrl: null,
-                imageFile: null });
+
+            // حفظ البيانات الحالية من DOM قبل الإضافة
+            syncQuestionsFromDOM();
+
+            questions.push({
+                text: '',
+                options: ['', '', '', ''],
+                correct: 0,
+                explanation: '',
+                imageUrl: null,
+                imageFile: null
+            });
+
             renderQuestions();
         };
 
+        // ============================================================
+        // REMOVE QUESTION
+        // ============================================================
         window.removeQuestion = (idx) => {
             if (questions.length <= 1) {
                 showToast('يجب أن يكون سؤال واحد على الأقل', 'warning');
                 return;
             }
+
+            // حفظ البيانات الحالية من DOM قبل الحذف
+            syncQuestionsFromDOM();
+
             questions.splice(idx, 1);
+
+            // إعادة بناء imageUploadStates بعد الحذف
             const newStates = {};
-            let newIdx = 0;
-            for (let i = 0; i < questions.length; i++) {
-                if (imageUploadStates[i] !== undefined) {
-                    newStates[newIdx] = imageUploadStates[i];
+            questions.forEach((q, index) => {
+                if (q.imageFile) {
+                    newStates[index] = { status: 'pending', progress: 0 };
+                } else if (q.imageUrl) {
+                    newStates[index] = { status: 'success', progress: 100 };
                 }
-                newIdx++;
-            }
+            });
             imageUploadStates = newStates;
+
             renderQuestions();
         };
 
@@ -1955,19 +2024,16 @@
         // COLLECT QUESTIONS
         // ============================================================
         function collectQuestions() {
-            const groups = document.querySelectorAll('.q-group');
-            const result = [];
-            groups.forEach((g, idx) => {
-                const text = g.querySelector('.q-text').value.trim();
-                const opts = [];
-                g.querySelectorAll('.q-opt').forEach(inp => opts.push(inp.value.trim()));
-                const correct = parseInt(g.querySelector('.q-correct').value) || 0;
-                const explanation = g.querySelector('.q-explanation').value.trim();
-                const imageUrl = questions[idx]?.imageUrl || null;
+            // أولاً نزامن البيانات من DOM إلى مصفوفة questions
+            syncQuestionsFromDOM();
 
-                result.push({ text, options: opts, correct, explanation, imageUrl });
-            });
-            return result;
+            return questions.map(q => ({
+                text: q.text || '',
+                options: q.options || ['', '', '', ''],
+                correct: q.correct !== undefined ? q.correct : 0,
+                explanation: q.explanation || '',
+                imageUrl: q.imageUrl || null
+            }));
         }
 
         // ============================================================
@@ -1984,6 +2050,9 @@
                     'error', 6000);
                 return;
             }
+
+            // مزامنة البيانات من DOM قبل الحفظ
+            syncQuestionsFromDOM();
 
             const id = document.getElementById('edit-exam-id').value;
             const name = document.getElementById('exam-name').value.trim();
@@ -2029,6 +2098,7 @@
                     await uploadAllImages();
                 }
 
+                // تحديث qs بالصور بعد الرفع
                 for (let i = 0; i < questions.length; i++) {
                     if (questions[i].imageUrl) {
                         qs[i].imageUrl = questions[i].imageUrl;
@@ -2132,6 +2202,7 @@
         window.saveAndCopy = saveAndCopy;
         window.handleImageSelect = handleImageSelect;
         window.removeImage = removeImage;
+        window.syncQuestionsFromDOM = syncQuestionsFromDOM;
 
         console.log('✅ نظام إدارة الامتحانات جاهز (مع Cloudinary)');
         console.log('✅ جميع الامتحانات مخصصة للصف الثالث الإعدادي');
